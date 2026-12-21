@@ -5,9 +5,6 @@ const { logger } = require('../utils/logger');
 class FCMNotificationService {
   constructor() {
     this.projectId = process.env.FIREBASE_PROJECT_ID;
-    if (!this.projectId) {
-      throw new Error('FIREBASE_PROJECT_ID is not set');
-    }
 
     this.auth = new GoogleAuth({
       keyFile: process.env.GOOGLE_APPLICATION_CREDENTIALS,
@@ -25,6 +22,10 @@ class FCMNotificationService {
 
   async sendNotification(fcmToken, title, body, data = {}) {
     try {
+      if (!this.projectId) {
+        throw new Error('FIREBASE_PROJECT_ID is not set');
+      }
+
       const accessToken = await this.getAccessToken();
 
       const message = {
