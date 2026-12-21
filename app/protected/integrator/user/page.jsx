@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/api';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Table } from '../../../../src/components/elements/table/table';
 import { Button } from 'react-bootstrap';
@@ -68,7 +69,7 @@ const User = () => {
     setSeeding(true);
     setSeedError('');
     try {
-      const response = await fetch('/api/user/seed', { method: 'POST', credentials: 'include' });
+      const response = await apiFetch('/api/user/seed', { method: 'POST', credentials: 'include' });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Unable to seed engineers');
       setSearchQuery('');

@@ -33,6 +33,11 @@ const readErrorMessage = async (response: Response): Promise<string> => {
   }
 };
 
+// Raw same-origin request for callers that need the Response itself (downloads, custom status handling).
+// Keeps the same credential and caching defaults as zat.
+export const apiFetch = (input: string, init: RequestInit = {}): Promise<Response> =>
+  fetch(input, { credentials: "same-origin", cache: "no-store", ...init });
+
 // Single-attempt request: 401/403 and other failures are returned, never retried.
 // Same-origin only; the API is served from the same Next.js app as the pages.
 export const zat = async <T = any>(

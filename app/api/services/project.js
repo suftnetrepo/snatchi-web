@@ -254,14 +254,16 @@ async function createProject(id, body) {
     const newProject = await Project.create({
       integrator: id,
       ...body
-    }).populate({
-      path: 'assignedTo.id',
-      select: 'first_name last_name fcm secure_url role id'
     });
 
     if (!newProject) {
       throw new Error('create new project failed');
     }
+
+    await newProject.populate({
+      path: 'assignedTo.id',
+      select: 'first_name last_name fcm secure_url role id'
+    });
 
     return newProject;
   } catch (error) {

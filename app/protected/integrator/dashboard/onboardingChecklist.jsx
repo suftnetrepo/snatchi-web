@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/api';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -98,7 +99,7 @@ const OnboardingChecklist = ({ dashboardReady = true, onResolved }) => {
       setLoading(true);
       setLoadError(false);
       try {
-        const response = await fetch('/api/integrator/onboarding', { credentials: 'include', cache: 'no-store' });
+        const response = await apiFetch('/api/integrator/onboarding', { credentials: 'include', cache: 'no-store' });
         if (!response.ok) throw new Error(`Onboarding checks returned ${response.status}`);
         const payload = await response.json();
         if (active) {
@@ -132,7 +133,7 @@ const OnboardingChecklist = ({ dashboardReady = true, onResolved }) => {
     setSaving(true);
     setSaveError('');
     try {
-      const response = await fetch('/api/integrator/onboarding', {
+      const response = await apiFetch('/api/integrator/onboarding', {
         method: 'PUT',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },

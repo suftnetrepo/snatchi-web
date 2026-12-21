@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/api';
 import { useEffect, useState } from 'react';
 
 export interface FailedPayment {
@@ -41,7 +42,7 @@ export const usePaymentFailures = (): UsePaymentFailuresResult => {
   const fetchFailedPayments = async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/admin/payments/failures');
+      const res = await apiFetch('/api/admin/payments/failures');
       if (!res.ok) {
         throw new Error('Failed to load failures');
       }

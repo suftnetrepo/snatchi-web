@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/api';
 import React, { useState, useEffect } from 'react';
 import { CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import styles from './PaymentModal.module.css';
@@ -57,7 +58,7 @@ export default function PaymentModal({
     const createPaymentIntent = async () => {
       try {
         setError(null);
-        const response = await fetch('/api/stripe/payment/create-intent', {
+        const response = await apiFetch('/api/stripe/payment/create-intent', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
@@ -123,7 +124,7 @@ export default function PaymentModal({
 
       if (paymentIntent?.status === 'succeeded') {
         // Confirm payment in backend
-        const confirmResponse = await fetch('/api/stripe/payment/confirm', {
+        const confirmResponse = await apiFetch('/api/stripe/payment/confirm', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'

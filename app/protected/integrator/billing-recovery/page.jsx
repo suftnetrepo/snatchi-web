@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/api';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { signOut } from 'next-auth/react';
@@ -74,7 +75,7 @@ export default function BillingRecoveryPage() {
     setError('');
 
     try {
-      const response = await fetch('/api/stripe/entitlement', {
+      const response = await apiFetch('/api/stripe/entitlement', {
         credentials: 'include',
         cache: 'no-store'
       });
@@ -104,7 +105,7 @@ export default function BillingRecoveryPage() {
     setError('');
 
     try {
-      const response = await fetch('/api/stripe/customerPortal', {
+      const response = await apiFetch('/api/stripe/customerPortal', {
         method: 'POST',
         credentials: 'include'
       });

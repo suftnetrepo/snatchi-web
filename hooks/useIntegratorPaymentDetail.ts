@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/api';
 import { useEffect, useState } from 'react';
 
 export interface IntegratorPaymentDetail {
@@ -70,7 +71,7 @@ export const useIntegratorPaymentDetail = (
       setLoading(true);
       setError(null);
 
-      const response = await fetch(`/api/stripe/payment/status?paymentId=${paymentId}`);
+      const response = await apiFetch(`/api/stripe/payment/status?paymentId=${paymentId}`);
 
       if (!response.ok) {
         throw new Error('Failed to load payment details');

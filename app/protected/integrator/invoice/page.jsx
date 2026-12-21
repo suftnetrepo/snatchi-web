@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/api';
 import { useEffect, useMemo, useState } from 'react';
 import { FaDatabase, FaEye, FaFileCsv, FaFileInvoice, FaSearch } from 'react-icons/fa';
 import { MdChevronLeft, MdChevronRight, MdFirstPage, MdLastPage, MdDateRange, MdClose } from 'react-icons/md';
@@ -62,7 +63,7 @@ const Invoice = () => {
     setSeeding(true);
     setSeedError('');
     try {
-      const response = await fetch('/api/invoice/seed', { method: 'POST', credentials: 'include' });
+      const response = await apiFetch('/api/invoice/seed', { method: 'POST', credentials: 'include' });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Unable to seed invoices');
       setPage(1);

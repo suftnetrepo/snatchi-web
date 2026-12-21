@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/api';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import styles from '../made.module.css';
@@ -62,7 +63,7 @@ export default function PaymentsMadePage() {
           params.append('status', statusFilter);
         }
 
-        const response = await fetch(`/api/stripe/integrator/payments-made?${params}`);
+        const response = await apiFetch(`/api/stripe/integrator/payments-made?${params}`);
 
         if (!response.ok) {
           throw new Error('Failed to load payments');

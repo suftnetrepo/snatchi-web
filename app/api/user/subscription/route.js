@@ -20,8 +20,14 @@ export async function GET(req) {
     // Connect to database
     await mongoConnect();
 
-    // Get integrator by user ID (assuming user.id is the integrator ID)
-    const integrator = await Integrator.findById(session.user.id);
+    if (!session.user.integrator) {
+      return NextResponse.json(
+        { error: 'No integrator linked to this user' },
+        { status: 404 }
+      );
+    }
+
+    const integrator = await Integrator.findById(session.user.integrator);
 
     if (!integrator) {
       return NextResponse.json(

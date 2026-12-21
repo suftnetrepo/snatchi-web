@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/api';
 import { useState, useEffect } from 'react';
 
 export interface PaymentDetail {
@@ -63,7 +64,7 @@ export const usePaymentDetail = (paymentId: string): UsePaymentDetailResult => {
       setLoading(true);
       setError(null);
 
-      const response = await fetch(`/api/stripe/payment/status?paymentId=${paymentId}`);
+      const response = await apiFetch(`/api/stripe/payment/status?paymentId=${paymentId}`);
 
       if (!response.ok) {
         throw new Error('Failed to load payment details');

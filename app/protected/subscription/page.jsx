@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import axios from 'axios';
+import { apiFetch } from '@/utils/api';
 import { pricingList } from '@/src/data/pricing';
 import { isInTrial, getDaysRemainingInTrial, formatTrialStatus } from '@/app/api/utils/trial-period';
 
@@ -24,7 +24,7 @@ import { isInTrial, getDaysRemainingInTrial, formatTrialStatus } from '@/app/api
  */
 
 export default function SubscriptionManagementPage() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
   const [subscription, setSubscription] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -32,6 +32,7 @@ export default function SubscriptionManagementPage() {
 
   // Fetch subscription details
   useEffect(() => {
+    if (status === 'loading') return;
     if (!session?.user?.id) {
       router.push('/login');
       return;
@@ -40,34 +41,36 @@ export default function SubscriptionManagementPage() {
     const fetchSubscription = async () => {
       try {
         setLoading(true);
-        const response = await axios.get('/api/user/subscription', {
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        });
-        
-        setSubscription(response.data.data);
+        const response = await apiFetch('/api/user/subscription');
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(body?.error || 'Failed to load subscription details');
+
+        setSubscription(body.data);
         setError(null);
       } catch (err) {
         console.error('Failed to fetch subscription:', err);
-        setError(err.response?.data?.error || 'Failed to load subscription details');
+        setError(err.message || 'Failed to load subscription details');
       } finally {
         setLoading(false);
       }
     };
 
     fetchSubscription();
-  }, [session, router]);
+  }, [session, status, router]);
 
   // Open customer portal for subscription management
   const handleOpenBillingPortal = async () => {
     try {
-      const response = await axios.post('/api/stripe/customerPortal', {
-        customerId: subscription?.stripeCustomerId
+      const response = await apiFetch('/api/stripe/customerPortal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customerId: subscription?.stripeCustomerId }),
       });
-      
-      if (response.data.url) {
-        window.location.href = response.data.url;
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body?.error || 'Could not open billing portal');
+
+      if (body.url) {
+        window.location.href = body.url;
       }
     } catch (err) {
       console.error('Failed to open billing portal:', err);

@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/api';
 import { FormEvent, useState } from 'react';
 
 export default function ContactForm({ compact = false }: { compact?: boolean }) {
@@ -12,7 +13,7 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
     setStatus({ type: 'sending' });
     const values = Object.fromEntries(new FormData(form).entries());
     try {
-      const response = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(values) });
+      const response = await apiFetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(values) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Unable to send message');
       form.reset();

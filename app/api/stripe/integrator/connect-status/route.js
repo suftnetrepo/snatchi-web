@@ -16,12 +16,11 @@ import { getIntegratorConnectStatus, mapStripeConnectStatus } from '../../../ser
 import { mongoConnect } from '../../../../../utils/connectDb';
 
 export async function GET(req) {
+  let session = null;
   try {
     //const session = await getServerSession(authOptions);
 
-    const session = await getUserSession(req);
-
-    console.log('User session in GET /api/stripe/integrator/connect-status:', session);
+    session = await getUserSession(req);
 
     if (!session) {
       logger.warn('Unauthorized status check - no session');
