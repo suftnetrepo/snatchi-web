@@ -1,3 +1,4 @@
+import { statusFromError } from '../../utils/httpError';
 import { NextResponse } from 'next/server';
 import Integrator from '../../models/integrator';
 import { subscriptionStatusAllowsWorkspaceAccess } from '../../services/subscriptionEntitlement';
@@ -49,7 +50,7 @@ export async function GET(req) {
     logger.error(error, 'Failed to check organisation subscription entitlement');
     return NextResponse.json(
       { error: 'Unable to verify your subscription right now. Please try again.' },
-      { status: 500 }
+      { status: statusFromError(error) }
     );
   }
 }

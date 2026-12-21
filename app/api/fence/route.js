@@ -1,3 +1,4 @@
+import { statusFromError } from '../utils/httpError';
 import { bulkInsert, add, getByDatesUser, remove, getBydate, getByUser, getByUserOnly } from '../services/fence';
 import { logger } from '../utils/logger';
 const { NextResponse } = require('next/server');
@@ -134,7 +135,7 @@ export const DELETE = async (req) => {
     return NextResponse.json({ success: true, data: deleted }, { status: 200 });
   } catch (error) {
     logger.error(error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: error.message }, { status: statusFromError(error) });
   }
 };
 

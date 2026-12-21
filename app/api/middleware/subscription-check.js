@@ -1,3 +1,4 @@
+import { statusFromError } from '../utils/httpError';
 import { NextResponse } from 'next/server';
 import { mongoConnect } from '../../../utils/connectDb';
 import Integrator from '../models/integrator';
@@ -75,7 +76,7 @@ export async function enforceSubscriptionStatus(integratorId) {
       isActive: false,
       response: NextResponse.json(
         { error: 'Internal server error', code: 'SUBSCRIPTION_CHECK_ERROR' },
-        { status: 500 }
+        { status: statusFromError(error) }
       )
     };
   }
@@ -116,7 +117,7 @@ export function requireSubscription(handler) {
       console.error('Subscription requirement check failed:', error);
       return NextResponse.json(
         { error: 'Internal server error' },
-        { status: 500 }
+        { status: statusFromError(error) }
       );
     }
   };

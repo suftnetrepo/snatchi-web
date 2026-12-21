@@ -1,3 +1,4 @@
+import { statusFromError } from '../../utils/httpError';
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/utils/generateToken';
 import { mongoConnect } from '@/utils/connectDb';
@@ -91,7 +92,7 @@ export async function GET(req) {
     });
   } catch (error) {
     logger.error(error);
-    return NextResponse.json({ error: 'Unable to check organisation setup' }, { status: 500 });
+    return NextResponse.json({ error: 'Unable to check organisation setup' }, { status: statusFromError(error) });
   }
 }
 
@@ -121,6 +122,6 @@ export async function PUT(req) {
     return NextResponse.json({ data: integrator.onboarding });
   } catch (error) {
     logger.error(error);
-    return NextResponse.json({ error: 'Unable to update onboarding state' }, { status: 500 });
+    return NextResponse.json({ error: 'Unable to update onboarding state' }, { status: statusFromError(error) });
   }
 }

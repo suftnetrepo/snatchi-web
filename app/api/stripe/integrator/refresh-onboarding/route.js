@@ -1,3 +1,4 @@
+import { statusFromError } from '../../../utils/httpError';
 /* eslint-disable linebreak-style */
 /**
  * POST /api/stripe/integrator/refresh-onboarding
@@ -91,7 +92,7 @@ export async function POST(req) {
 
     return NextResponse.json(
       { error: 'Failed to refresh onboarding link' },
-      { status: 500 }
+      { status: statusFromError(error) }
     );
   }
 }

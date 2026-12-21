@@ -1,3 +1,4 @@
+import { statusFromError } from '../../../utils/httpError';
 /* eslint-disable linebreak-style */
 /**
  * POST /api/stripe/integrator/create-onboarding-link
@@ -144,7 +145,7 @@ export async function POST(req) {
         error: error.message || 'Failed to create onboarding link',
         details: error.details || null
       },
-      { status: 500 }
+      { status: statusFromError(error) }
     );
   }
 }

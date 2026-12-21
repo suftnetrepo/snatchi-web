@@ -1,3 +1,4 @@
+import { statusFromError } from '../../utils/httpError';
 import {
     updateFcmToken
 } from '../../services/user';
@@ -14,6 +15,6 @@ export const PUT = async (req) => {
 
     } catch (error) {
         logger.error(error);
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+        return NextResponse.json({ success: false, error: error.message }, { status: statusFromError(error) });
     }
 };

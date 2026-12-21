@@ -1,3 +1,4 @@
+import { statusFromError } from '../utils/httpError';
 import {
   getIntegratorsBySearch,
 } from '../services/integrator';
@@ -26,6 +27,6 @@ export const GET = async (req) => {
     return NextResponse.json({ data, success, totalCount });
   } catch (error) {
     logger.error(error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: error.message }, { status: statusFromError(error) });
   }
 };

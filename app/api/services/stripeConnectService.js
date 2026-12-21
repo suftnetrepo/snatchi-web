@@ -138,6 +138,38 @@ export const getIntegratorConnectStatus = async (stripeAccountId) => {
 };
 
 /**
+ * Translate a Stripe SDK error into a structured HTTP-facing description.
+ * Returns null for non-Stripe errors so callers can keep their existing handling.
+ * @param {Error} error
+ * @returns {{ status: number, code: string, message: string } | null}
+ */
+export const describeStripeError = (error) => {
+  if (!error || typeof error.type !== 'string' || !error.type.startsWith('Stripe')) {
+    return null;
+  }
+
+  const message = error.message || '';
+
+  if (/test ?mode|live ?mode/i.test(message)) {
+    return {
+      status: 502,
+      code: 'stripe_mode_mismatch',
+      message: 'Stripe key mode does not match the connected account (test vs live)'
+    };
+  }
+
+  if (error.type === 'StripeAuthenticationError') {
+    return { status: 502, code: 'stripe_auth_failed', message: 'Stripe rejected the configured API key' };
+  }
+
+  if (error.code === 'resource_missing') {
+    return { status: 502, code: 'stripe_account_not_found', message: 'Connected Stripe account was not found' };
+  }
+
+  return { status: 502, code: 'stripe_error', message: 'Stripe request failed' };
+};
+
+/**
  * Map Stripe account object to database status enum
  * Determines the current onboarding status based on Stripe account state
  * @param {Object} stripeAccount - Stripe account object from API
@@ -216,6 +248,7 @@ export const rejectIntegratorConnect = async (stripeAccountId) => {
 export default {
   createIntegratorExpressAccount,
   createIntegratorAccountLink,
+  describeStripeError,
   getIntegratorConnectStatus,
   mapStripeConnectStatus,
   rejectIntegratorConnect

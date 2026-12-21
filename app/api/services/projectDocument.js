@@ -1,3 +1,4 @@
+import { invalidObjectIdError } from '../utils/httpError';
 import { documentValidator } from '../validator/user';
 import Project from '../models/project';
 import { isValidObjectId } from '../utils/helps';
@@ -8,11 +9,11 @@ mongoConnect()
 
 async function getDocuments(suid, projectId) {
   if (!isValidObjectId(suid)) {
-    throw new Error(JSON.stringify([{ field: 'id', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('id');
   }
 
   if (!isValidObjectId(projectId)) {
-    throw new Error(JSON.stringify([{ field: 'projectId', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('projectId');
   }
 
   try {
@@ -31,11 +32,11 @@ async function getDocuments(suid, projectId) {
 
 async function createDocument(suid, projectId, body) {
   if (!isValidObjectId(suid)) {
-    throw new Error(JSON.stringify([{ field: 'id', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('id');
   }
 
   if (!isValidObjectId(projectId)) {
-    throw new Error(JSON.stringify([{ field: 'projectId', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('projectId');
   }
 
   try {
@@ -60,15 +61,15 @@ async function createDocument(suid, projectId, body) {
 
 async function removeDocument(suid, projectId, id) {
   if (!isValidObjectId(suid)) {
-    throw new Error(JSON.stringify([{ field: 'suid', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('suid');
   }
 
   if (!isValidObjectId(id)) {
-    throw new Error(JSON.stringify([{ field: 'id', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('id');
   }
 
   if (!isValidObjectId(projectId)) {
-    throw new Error(JSON.stringify([{ field: 'projectId', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('projectId');
   }
 
   try {

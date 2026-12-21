@@ -1,3 +1,4 @@
+import { statusFromError } from '../../../../utils/httpError';
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/auth';
@@ -145,7 +146,7 @@ export async function GET(req, { params }) {
 
     return NextResponse.json(
       { error: 'Internal server error' },
-      { status: 500 }
+      { status: statusFromError(error) }
     );
   }
 }

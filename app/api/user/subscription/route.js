@@ -1,3 +1,4 @@
+import { statusFromError } from '../../utils/httpError';
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/auth';
@@ -61,7 +62,7 @@ export async function GET(req) {
     logger.error('Error fetching subscription:', error);
     return NextResponse.json(
       { error: 'Failed to fetch subscription details' },
-      { status: 500 }
+      { status: statusFromError(error) }
     );
   }
 }

@@ -1,3 +1,4 @@
+import { invalidObjectIdError } from '../utils/httpError';
 const mongoose = require('mongoose');
 import { mongoConnect } from '@/utils/connectDb';
 import Invoice from '../models/invoice';
@@ -10,7 +11,7 @@ mongoConnect()
 
 async function getInvoices({ suid, page = 1, limit = 10, sortField = 'status', sortOrder = 'desc', searchQuery = '', dateFrom, dateTo }) {
   if (!isValidObjectId(suid)) {
-    throw new Error(JSON.stringify([{ field: 'id', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('id');
   }
 
   const skip = (page - 1) * limit;
@@ -81,7 +82,7 @@ async function getInvoices({ suid, page = 1, limit = 10, sortField = 'status', s
 
 async function getMyInvoices(user_id) {
   if (!isValidObjectId(user_id)) {
-    throw new Error(JSON.stringify([{ field: 'user_id', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('user_id');
   }
 
   try {
@@ -249,7 +250,7 @@ async function updateInvoice(suid, id, body) {
 
 async function removeInvoice(suid, id) {
   if (!isValidObjectId(suid)) {
-    throw new Error(JSON.stringify([{ field: 'id', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('id');
   }
 
   try {

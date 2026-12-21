@@ -1,3 +1,4 @@
+import { invalidObjectIdError } from '../utils/httpError';
 const mongoose = require('mongoose');
 import { randomUUID } from 'crypto';
 import { schedulerValidator } from '../validator/user';
@@ -199,7 +200,7 @@ async function getByUser(user_id, actor = null) {
 
     if (user_id) {
       if (!mongoose.isValidObjectId(user_id)) {
-        throw new Error(JSON.stringify([{ field: 'user_id', message: 'Invalid MongoDB ObjectId' }]));
+        throw invalidObjectIdError('user_id');
       }
       query.engineer = user_id;
     }
@@ -389,11 +390,11 @@ async function addMany(body) {
 
 async function update(suid, id, body) {
   if (!isValidObjectId(id)) {
-    throw new Error(JSON.stringify([{ field: 'id', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('id');
   }
 
   if (!isValidObjectId(suid)) {
-    throw new Error(JSON.stringify([{ field: 'suid', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('suid');
   }
 
   const bodyErrors = schedulerValidator(body);
@@ -571,11 +572,11 @@ async function updateByStatus(id, body, actor = {}) {
 
 async function remove(suid, id) {
   if (!isValidObjectId(id)) {
-    throw new Error(JSON.stringify([{ field: 'id', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('id');
   }
 
   if (!isValidObjectId(suid)) {
-    throw new Error(JSON.stringify([{ field: 'suid', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('suid');
   }
 
   try {
@@ -608,7 +609,7 @@ async function removeAll() {
 
 async function getByProjectDateRange(projectId, integratorId) {
   if (!isValidObjectId(projectId)) {
-    throw new Error(JSON.stringify([{ field: 'projectId', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('projectId');
   }
 
   try {
@@ -648,7 +649,7 @@ async function getByProjectDateRange(projectId, integratorId) {
 
 async function getAllSchedules(integratorId) {
   if (!mongoose.isValidObjectId(integratorId)) {
-    throw new Error(JSON.stringify([{ field: 'integratorId', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('integratorId');
   }
 
   try {

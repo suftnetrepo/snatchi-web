@@ -1,3 +1,4 @@
+import { statusFromError } from './httpError';
 import { NextResponse } from 'next/server';
 import { mongoConnect } from '../../../utils/connectDb';
 import Integrator from '../models/integrator';
@@ -76,7 +77,7 @@ export function withSubscriptionCheck(handler) {
       console.error('Subscription check error:', error);
       return NextResponse.json(
         { error: 'Internal server error' },
-        { status: 500 }
+        { status: statusFromError(error) }
       );
     }
   };

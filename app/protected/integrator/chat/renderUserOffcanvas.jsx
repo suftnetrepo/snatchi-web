@@ -1,3 +1,4 @@
+import AvatarImage from '../../../../src/components/reuseable/AvatarImage';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Offcanvas, Alert, Spinner } from 'react-bootstrap';
 import { useUser } from '../../../../hooks/useUser';
@@ -65,7 +66,7 @@ const RenderUserOffcanvas = ({
           {loading && <div className={styles.loadingUsers}><Spinner size="sm" /><span>Loading team members…</span></div>}
           {users.map((user) => (
             <button key={user._id} type="button" className={styles.userCard} onClick={() => startChat(user)} disabled={!!startingUserId}>
-              <img src={user.secure_url || '/img/blank.png'} alt="" onError={(e) => { e.currentTarget.src = '/img/blank.png'; }} />
+              <AvatarImage src={user.secure_url} alt="" />
               <span className={styles.userInfo}>
                 <strong>{user.first_name} {user.last_name}</strong>
                 <small>{user.email || 'Team member'}</small>

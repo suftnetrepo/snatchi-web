@@ -1,3 +1,4 @@
+import { statusFromError } from '../../utils/httpError';
 import { updateIntegrator } from '../../services/integrator';
 import { v2 as cloudinary } from 'cloudinary';
 import { logger } from '../../utils/logger';
@@ -75,6 +76,6 @@ export const POST = async (req) => {
     return NextResponse.json({ data }, { status: 200 });
   } catch (error) {
     logger.error(error);
-    return NextResponse.json({ success: false, error: error.message || 'Something went wrong' }, { status: 500 });
+    return NextResponse.json({ success: false, error: error.message || 'Something went wrong' }, { status: statusFromError(error) });
   }
 };

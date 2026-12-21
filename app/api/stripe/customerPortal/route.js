@@ -1,3 +1,4 @@
+import { statusFromError } from '../../utils/httpError';
 import Stripe from 'stripe';
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/utils/generateToken';
@@ -25,6 +26,6 @@ export async function POST(req) {
     return NextResponse.json({ url: session.url }, { status: 200 });
   } catch (error) {
     logger.error(error);
-    return NextResponse.json({ error: 'Unable to open the Stripe billing portal' }, { status: 500 });
+    return NextResponse.json({ error: 'Unable to open the Stripe billing portal' }, { status: statusFromError(error) });
   }
 }

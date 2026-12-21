@@ -1,3 +1,4 @@
+import { statusFromError } from '../../../../utils/httpError';
 import { NextResponse } from 'next/server';
 import { requireAdmin, recordAdminAudit, validateAdminReason } from '@/app/api/utils/admin';
 import Integrator from '@/app/api/models/integrator';
@@ -51,6 +52,6 @@ export async function PATCH(req, { params }) {
       adminSuspension: organisation.adminSuspension
     } });
   } catch (error) {
-    return NextResponse.json({ error: 'Unable to update organisation access' }, { status: 500 });
+    return NextResponse.json({ error: 'Unable to update organisation access' }, { status: statusFromError(error) });
   }
 }

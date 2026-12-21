@@ -1,3 +1,4 @@
+import { statusFromError } from '../../../utils/httpError';
 /* eslint-disable linebreak-style */
 /**
  * POST /api/stripe/payment/create-intent
@@ -287,7 +288,7 @@ export async function POST(req) {
       });
       return NextResponse.json(
         { success: false, error: 'Failed to create payment. ' + error.message },
-        { status: 500 }
+        { status: statusFromError(error) }
       );
     }
 
@@ -381,7 +382,7 @@ export async function POST(req) {
 
     return NextResponse.json(
       { success: false, error: 'Failed to create payment intent' },
-      { status: 500 }
+      { status: statusFromError(error) }
     );
   }
 }

@@ -1,3 +1,4 @@
+import { statusFromError } from '../../../utils/httpError';
 /* eslint-disable linebreak-style */
 /**
  * POST /api/stripe/integrator/retrieve-onboarding-link
@@ -92,7 +93,7 @@ export async function POST(req) {
 
     return NextResponse.json(
       { error: 'Failed to retrieve onboarding link' },
-      { status: 500 }
+      { status: statusFromError(error) }
     );
   }
 }

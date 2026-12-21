@@ -1,3 +1,4 @@
+import { invalidObjectIdError } from '../utils/httpError';
 import { mongoConnect } from '../../../utils/connectDb';
 import Integrator from '../models/integrator';
 const { logger } = require('../utils/logger');
@@ -196,7 +197,7 @@ async function getIntegratorById(id) {
 
 async function updateIntegrator(id, body) {
   if (!isValidObjectId(id)) {
-    throw new Error(JSON.stringify([{ field: 'id', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('id');
   }
 
   const bodyErrors = integratorUpdateValidator(body);

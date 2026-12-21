@@ -1,3 +1,4 @@
+import { statusFromError } from '../utils/httpError';
 import { NextResponse } from 'next/server';
 import { sendBrevoEmail } from '@/lib/mail';
 
@@ -52,7 +53,7 @@ export async function POST(req) {
     console.error('Contact form delivery failed:', error);
     return NextResponse.json(
       { error: 'Your message could not be sent. Please email info@plasmapro.co.uk.' },
-      { status: 500 }
+      { status: statusFromError(error) }
     );
   }
 }

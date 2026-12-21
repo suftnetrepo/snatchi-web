@@ -1,3 +1,4 @@
+import { statusFromError } from '../utils/httpError';
 import { logger } from '../utils/logger';
 import { addOne, getAll, removeOne } from '../services/team';
 const { NextResponse } = require('next/server');
@@ -17,7 +18,7 @@ export const GET = async (req) => {
     return NextResponse.json({ data: results }, { status: 200 });
   } catch (error) {
     logger.error(error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: error.message }, { status: statusFromError(error) });
   }
 };
 
@@ -36,6 +37,6 @@ export const DELETE = async (req) => {
     return NextResponse.json({ success: true, data: deleted }, { status: 200 });
   } catch (error) {
     logger.error(error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: error.message }, { status: statusFromError(error) });
   }
 };

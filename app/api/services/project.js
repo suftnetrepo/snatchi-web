@@ -1,3 +1,4 @@
+import { invalidObjectIdError } from '../utils/httpError';
 const mongoose = require('mongoose');
 import { projectValidator } from '../validator/user';
 import Project from '../models/project';
@@ -16,7 +17,7 @@ mongoConnect();
 
 async function getProjects({ suid, page = 1, limit = 10, sortField, sortOrder, searchQuery, dateFrom, dateTo }) {
   if (!isValidObjectId(suid)) {
-    throw new Error(JSON.stringify([{ field: 'id', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('id');
   }
 
   const skip = (page - 1) * limit;

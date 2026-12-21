@@ -1,3 +1,4 @@
+import { invalidObjectIdError } from '../utils/httpError';
 const mongoose = require('mongoose');
 import { userValidator, userEditValidator } from '../validator/user';
 import User from '../models/user';
@@ -73,7 +74,7 @@ const buildAddressUpdateSet = (address) => {
 
 async function getUsers({ suid, page = 1, limit = 10, sortField, sortOrder, searchQuery, allOrganizations = false }) {
   if (!allOrganizations && !isValidObjectId(suid)) {
-    throw new Error(JSON.stringify([{ field: 'id', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('id');
   }
 
   const safePage = Math.max(1, Number(page) || 1);
@@ -124,7 +125,7 @@ async function getUsers({ suid, page = 1, limit = 10, sortField, sortOrder, sear
 
 async function getUserById(id, integratorId = null) {
   if (!isValidObjectId(id)) {
-    throw new Error(JSON.stringify([{ field: 'id', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('id');
   }
 
   try {
@@ -142,7 +143,7 @@ async function getUserById(id, integratorId = null) {
 
 async function createUser(id, body) {
   if (!isValidObjectId(id)) {
-    throw new Error(JSON.stringify([{ field: 'id', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('id');
   }
 
   const bodyErrors = userValidator(body);
@@ -208,7 +209,7 @@ async function updateUser(suid, id, body) {
 
 async function changePassword(id, body) {
   if (!isValidObjectId(id)) {
-    throw new Error(JSON.stringify([{ field: 'id', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('id');
   }
 
   if (typeof body?.password !== 'string' || body.password.length < 8 || body.password.length > 72) {
@@ -230,7 +231,7 @@ async function changePassword(id, body) {
 
 async function updateFcmToken(id, token) {
   if (!isValidObjectId(id)) {
-    throw new Error(JSON.stringify([{ field: 'id', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('id');
   }
 
   try {
@@ -289,7 +290,7 @@ async function updateEngineerAddress({ userId, address, actor }) {
 
 async function removeUser(suid, id) {
   if (!isValidObjectId(suid)) {
-    throw new Error(JSON.stringify([{ field: 'id', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('id');
   }
 
   try {

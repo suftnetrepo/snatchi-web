@@ -1,3 +1,4 @@
+import { statusFromError } from '../../utils/httpError';
 
 const { getIntegratorById } = require('../../services/integrator');
 const { logger } = require('../../utils/logger');
@@ -17,6 +18,6 @@ export const GET = async (req) => {
     return NextResponse.json({ data: results });
   } catch (error) {
     logger.error(error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: statusFromError(error) });
   }
 }

@@ -3,7 +3,7 @@ require('dotenv').config({ path: '.env' });
 
 const mongoConnect = async () => {
   try {
-    await mongoose.connect(process.env.MONGO_URI, {
+    await mongoose.connect(process.env.MONGODB_URL, {
       useNewUrlParser: true,
       useUnifiedTopology: true,
     });

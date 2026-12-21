@@ -1,3 +1,4 @@
+import { statusFromError } from '../../../utils/httpError';
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { logger } from '../../../utils/logger';
@@ -222,7 +223,7 @@ export async function POST(req) {
 
     return NextResponse.json(
       { error: 'Internal server error' },
-      { status: 500 }
+      { status: statusFromError(error) }
     );
   }
 }

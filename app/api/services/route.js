@@ -1,3 +1,4 @@
+import { statusFromError } from '../utils/httpError';
 import mongoose from 'mongoose';
 const { faker } = require('@faker-js/faker');
 const bcrypt = require('bcrypt');
@@ -21,7 +22,7 @@ export async function GET() {
     console.error('Error in clearing or seeding database:', error);
     return NextResponse.json(
       { message: 'Failed to clear or seed database', error: error.message },
-      { status: 500 }
+      { status: statusFromError(error) }
     );
   }
 }

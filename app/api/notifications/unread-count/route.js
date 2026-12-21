@@ -1,3 +1,4 @@
+import { statusFromError } from '../../utils/httpError';
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/utils/generateToken';
 import { logger } from '@/app/api/utils/logger';
@@ -24,7 +25,7 @@ export async function GET(req) {
     logger.error('GET /api/notifications/unread-count failed', error);
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 500 }
+      { status: statusFromError(error) }
     );
   }
 }

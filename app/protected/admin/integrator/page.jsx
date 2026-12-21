@@ -1,4 +1,5 @@
 'use client';
+import AvatarImage from '../../../../src/components/reuseable/AvatarImage';
 
 import React, { useMemo, useState } from 'react';
 import { Table } from '../../../../src/components/elements/table/table';
@@ -50,16 +51,12 @@ const Integrator = () => {
         Header: 'Name',
         Cell: ({ row }) => (
           <div className="d-flex align-items-center">
-            <img
-              src={row.original.secure_url || '/img/blank.png'}
+            <AvatarImage
+              src={row.original.secure_url}
               alt={row.original.name}
               className="rounded-circle me-2"
               width="40"
               height="40"
-              onError={(e) => {
-                e.target.onerror = null; 
-                e.target.src = "/img/blank.png"; 
-              }}
             />
             <span>{row.original.name}</span>
           </div>

@@ -3,12 +3,11 @@ import mongoose from 'mongoose';
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 import { logger } from './logger';
+import { isValidObjectId } from './objectId';
 import { serialize } from 'cookie';
 import { getAccessToken } from '../../../utils/generateToken';
 import { getAccessTokenSecret, getRefreshTokenSecret } from '../../../utils/tokenSecrets';
 const { NextResponse } = require('next/server');
-
-const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
 
 const verifyJwtTokenAsync = (token, secret) =>
   new Promise((resolve, reject) => {

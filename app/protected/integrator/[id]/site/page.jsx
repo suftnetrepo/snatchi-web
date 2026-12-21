@@ -1,4 +1,5 @@
 'use client';
+import AvatarImage from '../../../../../src/components/reuseable/AvatarImage';
 
 import { Button } from 'react-bootstrap';
 import { Container, Row, Col, ListGroup, Table } from 'react-bootstrap';
@@ -110,28 +111,20 @@ const SiteView = () => {
                       >
                         <div className="d-flex align-items-center">
                           {team.id.secure_url ? (
-                            <img
+                            <AvatarImage
                               src={team.id.secure_url}
                               alt={`${team?.id.first_name} ${team?.id.last_name}`}
                               className="rounded-circle me-2"
                               width="40"
                               height="40"
-                              onError={(e) => {
-                                e.target.onerror = null;
-                                e.target.src = '/img/blank.png';
-                              }}
                             />
                           ) : (
-                            <img
-                              src={'http://'}
+                            <AvatarImage
+                              src={null}
                               alt={`${team?.id.first_name} ${team?.id.last_name}`}
                               className="rounded-circle me-2"
                               width="60"
                               height="60"
-                              onError={(e) => {
-                                e.target.onerror = null;
-                                e.target.src = '/img/blank.png';
-                              }}
                             />
                           )}
                           <div className="d-flex flex-column justify-content-start align-items-start">
