@@ -127,7 +127,7 @@ async function getEngineerServiceRateById(rateId) {
   }
 }
 
-async function updateEngineerServiceRate({ rateId, serviceName, rate, rateType, description }) {
+async function updateEngineerServiceRate({ rateId, engineerId, serviceName, rate, rateType, description }) {
   try {
     if (!isValidObjectId(rateId)) {
       const error = new Error('Invalid rate ID');
@@ -150,10 +150,16 @@ async function updateEngineerServiceRate({ rateId, serviceName, rate, rateType, 
       throw error;
     }
 
-    const updatedRate = await EngineerServiceRate.findByIdAndUpdate(rateId, updateData, {
+    const updatedRate = await EngineerServiceRate.findOneAndUpdate({ _id: rateId, engineer: engineerId }, updateData, {
       new: true,
       runValidators: true
     });
+
+    if (!updatedRate) {
+      const error = new Error('Service rate not found');
+      error.statusCode = 404;
+      throw error;
+    }
 
     return updatedRate;
   } catch (error) {
@@ -165,7 +171,7 @@ async function updateEngineerServiceRate({ rateId, serviceName, rate, rateType, 
   }
 }
 
-async function deleteEngineerServiceRate(rateId) {
+async function deleteEngineerServiceRate({ rateId, engineerId }) {
   try {
     if (!isValidObjectId(rateId)) {
       const error = new Error('Invalid rate ID');
@@ -173,7 +179,17 @@ async function deleteEngineerServiceRate(rateId) {
       throw error;
     }
 
-    const deletedRate = await EngineerServiceRate.findByIdAndUpdate(rateId, { active: false }, { new: true });
+    const deletedRate = await EngineerServiceRate.findOneAndUpdate(
+      { _id: rateId, engineer: engineerId },
+      { active: false },
+      { new: true }
+    );
+
+    if (!deletedRate) {
+      const error = new Error('Service rate not found');
+      error.statusCode = 404;
+      throw error;
+    }
 
     return deletedRate;
   } catch (error) {

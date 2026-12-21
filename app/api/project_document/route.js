@@ -10,6 +10,8 @@ export const config = {
   api: { bodyParser: false }
 };
 
+const canManageDocuments = (user) => user?.role !== 'guest';
+
 cloudinary.config({
   cloud_name: process.env.NEXT_PUBLIC_CLOUD_NAME,
   api_key: process.env.NEXT_PUBLIC_CLOUD_API_KEY,
@@ -53,6 +55,10 @@ export const POST = async (req) => {
 
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    if (!canManageDocuments(user)) {
+      return NextResponse.json({ error: 'You do not have permission to manage project documents' }, { status: 403 });
     }
 
     const formData = await req.formData();
@@ -153,6 +159,10 @@ export const DELETE = async (req) => {
     const url = new URL(req.url);
     const id = url.searchParams.get('id');
     const projectId = url.searchParams.get('projectId');
+
+    if (!canManageDocuments(user)) {
+      return NextResponse.json({ error: 'You do not have permission to manage project documents' }, { status: 403 });
+    }
 
     const deleted = await removeDocument(user.integrator, projectId, id);
     try {

@@ -30,7 +30,7 @@ async function getInvoices({ suid, page = 1, limit = 10, sortField = 'status', s
     const issueDateFilter = from || to ? { issueDate: { ...(from && { $gte: from }), ...(to && { $lte: to }) } } : {};
     const sortOptions = sortField ? { [sortField]: sortOrder === 'desc' ? -1 : 1 } : { createdAt: -1 };
 
-    const escapedSearch = searchQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const escapedSearch = String(searchQuery || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const regex = escapedSearch ? new RegExp(escapedSearch, 'i') : null;
     const matchingUsers = regex
       ? await User.find({
