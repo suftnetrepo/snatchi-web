@@ -1,3 +1,4 @@
+import { statusFromError } from '../../../utils/httpError';
 /* eslint-disable linebreak-style */
 /**
  * POST /api/stripe/payment/confirm
@@ -168,7 +169,7 @@ export async function POST(req) {
 
     return NextResponse.json(
       { success: false, error: 'Failed to confirm payment' },
-      { status: 500 }
+      { status: statusFromError(error) }
     );
   }
 }

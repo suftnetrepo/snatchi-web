@@ -196,7 +196,8 @@ export const toSnakeCase = (str: string): string => {
 /**
  * Capitalize first letter
  */
-export const capitalize = (str: string): string => {
+export const capitalize = (str: string | null | undefined): string => {
+  if (!str) return '';
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 };
 

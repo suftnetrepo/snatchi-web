@@ -27,6 +27,111 @@ import { VERBS } from '@/config';
 import { SCHEDULER } from '@/utils/apiUrl';
 import OnboardingChecklist from './onboardingChecklist';
 
+const RenderChart = ({ totalProjects }) => {
+  const router = useRouter();
+  const { handleChartAggregate, data: chartData } = useProjectDashboard();
+  const [resolved, setResolved] = useState(false);
+  useEffect(() => {
+    let active = true;
+    handleChartAggregate().finally(() => {
+      if (active) setResolved(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const hasProjectActivity = Array.isArray(chartData?.projects) && chartData.projects.some((count) => count > 0);
+  const hasProjects = (totalProjects || 0) > 0;
+
+  if (!resolved) {
+    return (
+      <div className="card-body placeholder-glow" aria-label="Loading project activity" aria-busy="true">
+        <span className="placeholder col-4 mb-4" />
+        <div className="d-flex align-items-end gap-3 py-4" style={{ minHeight: 220 }}>
+          {[45, 70, 38, 82, 55, 68, 42].map((height, index) => (
+            <span
+              className="placeholder flex-fill rounded-top"
+              key={index}
+              style={{ height: `${height}%`, minHeight: 32 }}
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="card-body">
+      <h5 className="card-title mb-2">Project activity</h5>
+      <p className="text-muted mb-3">Projects created in the last 7 days</p>
+      {hasProjectActivity || hasProjects ? (
+        <ProjectAnalysis data={chartData} />
+      ) : (
+        <div className="d-flex min-vh-25 flex-column align-items-center justify-content-center py-5 text-center">
+          <i className="bi bi-bar-chart fs-2 text-muted mb-2" aria-hidden="true" />
+          <strong className="text-dark">No project activity yet</strong>
+          <span className="text-muted mt-1">Activity will appear here after your first project is created.</span>
+          <button
+            type="button"
+            className="btn btn-primary mt-3"
+            onClick={() => router.push('/protected/integrator/project/create')}
+          >
+            Create first project
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const RenderUserRoleChart = () => {
+  const { handleAggregate, aggregateData } = useUser('', false);
+  const [resolved, setResolved] = useState(false);
+  useEffect(() => {
+    let active = true;
+    handleAggregate().finally(() => {
+      if (active) setResolved(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (!resolved) {
+    return (
+      <div className="card-body placeholder-glow text-center" aria-label="Loading team overview" aria-busy="true">
+        <span className="placeholder col-7 mb-4 d-inline-block" />
+        <span className="placeholder rounded-circle d-block mx-auto" style={{ width: 180, height: 180 }} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="card-body text-center">
+      <h5 className="card-title mb-2">Team Overview</h5>
+      <div className="d-flex justify-content-center">
+        {aggregateData.length > 0 ? (
+          <UserAggregates data={aggregateData} />
+        ) : (
+          <div className="d-flex flex-column align-items-center justify-content-center py-5 text-center">
+            <i className="bi bi-people fs-2 text-muted mb-2" aria-hidden="true" />
+            <strong className="text-dark">Your team is ready to grow</strong>
+            <span className="text-muted mt-1">Add an engineer to see your team overview.</span>
+            <button
+              type="button"
+              className="btn btn-outline-primary mt-3"
+              onClick={() => router.push('/protected/integrator/user')}
+            >
+              Add engineer
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 const Dashboard = () => {
   const router = useRouter();
   const { data: session } = useSession();
@@ -121,110 +226,6 @@ const Dashboard = () => {
       calculateActiveProjects();
     }
   }, [data?.totalProjects, data?.statuses, calculateActiveProjects]);
-
-  const RenderChart = () => {
-    const { handleChartAggregate, data: chartData } = useProjectDashboard();
-    const [resolved, setResolved] = useState(false);
-    useEffect(() => {
-      let active = true;
-      handleChartAggregate().finally(() => {
-        if (active) setResolved(true);
-      });
-      return () => {
-        active = false;
-      };
-    }, []);
-
-    const hasProjectActivity = Array.isArray(chartData?.projects) && chartData.projects.some((count) => count > 0);
-    const hasProjects = (data?.totalProjects || 0) > 0;
-
-    if (!resolved) {
-      return (
-        <div className="card-body placeholder-glow" aria-label="Loading project activity" aria-busy="true">
-          <span className="placeholder col-4 mb-4" />
-          <div className="d-flex align-items-end gap-3 py-4" style={{ minHeight: 220 }}>
-            {[45, 70, 38, 82, 55, 68, 42].map((height, index) => (
-              <span
-                className="placeholder flex-fill rounded-top"
-                key={index}
-                style={{ height: `${height}%`, minHeight: 32 }}
-              />
-            ))}
-          </div>
-        </div>
-      );
-    }
-
-    return (
-      <div className="card-body">
-        <h5 className="card-title mb-2">Project activity</h5>
-        <p className="text-muted mb-3">Projects created in the last 7 days</p>
-        {hasProjectActivity || hasProjects ? (
-          <ProjectAnalysis data={chartData} />
-        ) : (
-          <div className="d-flex min-vh-25 flex-column align-items-center justify-content-center py-5 text-center">
-            <i className="bi bi-bar-chart fs-2 text-muted mb-2" aria-hidden="true" />
-            <strong className="text-dark">No project activity yet</strong>
-            <span className="text-muted mt-1">Activity will appear here after your first project is created.</span>
-            <button
-              type="button"
-              className="btn btn-primary mt-3"
-              onClick={() => router.push('/protected/integrator/project/create')}
-            >
-              Create first project
-            </button>
-          </div>
-        )}
-      </div>
-    );
-  };
-
-  const RenderUserRoleChart = () => {
-    const { handleAggregate, aggregateData } = useUser('');
-    const [resolved, setResolved] = useState(false);
-    useEffect(() => {
-      let active = true;
-      handleAggregate().finally(() => {
-        if (active) setResolved(true);
-      });
-      return () => {
-        active = false;
-      };
-    }, []);
-
-    if (!resolved) {
-      return (
-        <div className="card-body placeholder-glow text-center" aria-label="Loading team overview" aria-busy="true">
-          <span className="placeholder col-7 mb-4 d-inline-block" />
-          <span className="placeholder rounded-circle d-block mx-auto" style={{ width: 180, height: 180 }} />
-        </div>
-      );
-    }
-
-    return (
-      <div className="card-body text-center">
-        <h5 className="card-title mb-2">Team Overview</h5>
-        <div className="d-flex justify-content-center">
-          {aggregateData.length > 0 ? (
-            <UserAggregates data={aggregateData} />
-          ) : (
-            <div className="d-flex flex-column align-items-center justify-content-center py-5 text-center">
-              <i className="bi bi-people fs-2 text-muted mb-2" aria-hidden="true" />
-              <strong className="text-dark">Your team is ready to grow</strong>
-              <span className="text-muted mt-1">Add an engineer to see your team overview.</span>
-              <button
-                type="button"
-                className="btn btn-outline-primary mt-3"
-                onClick={() => router.push('/protected/integrator/user')}
-              >
-                Add engineer
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  };
 
   const StatCard = ({ title, count, icon, color, testId, onClick, helperText }) => (
     <div className="col-sm-6 col-lg-3" style={{ cursor: 'pointer' }} onClick={onClick} data-testid={testId}>
@@ -329,7 +330,7 @@ const Dashboard = () => {
         <div className="row ms-1 me-1 mt-4 d-flex justify-content-between align-items-center">
           <div className="col-sm-6 col-lg-8  me-2">
             <div className="card-body">
-              <RenderChart />
+              <RenderChart totalProjects={data?.totalProjects} />
             </div>
           </div>
           <div className="col-sm-6 col-lg-3 d-flex justify-content-center align-items-center ">

@@ -1,16 +1,10 @@
-import { v2 as cloudinary } from 'cloudinary';
+import { cloudinary } from '../../utils/cloudinaryConfig';
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/utils/generateToken';
 import { createDocument, getDocuments, removeDocument, restoreDocument } from '../../services/userDocument';
 import { isValidObjectId } from '../../utils/helps';
 import { logger } from '../../utils/logger';
 import { assertDocumentFileSize, releaseEntitlement, reserveEntitlement } from '../../services/entitlements';
-
-cloudinary.config({
-  cloud_name: process.env.NEXT_PUBLIC_CLOUD_NAME,
-  api_key: process.env.NEXT_PUBLIC_CLOUD_API_KEY,
-  api_secret: process.env.NEXT_PUBLIC_CLOUD_SECRETE
-});
 
 const ALLOWED_FILE_TYPES = new Map([
   ['image/jpeg', 'Image'],

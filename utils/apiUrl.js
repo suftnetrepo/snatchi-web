@@ -12,26 +12,26 @@ export const SCHEDULER = {
   createOne: `${HOST}scheduler`,
   updateOne: `${HOST}scheduler`,
   updatestatus: `${HOST}scheduler`,
-  removeOne: `${HOST}scheduler/`,
-  getByEngineer: `${HOST}scheduler/`,
+  removeOne: `${HOST}scheduler`,
+  getByEngineer: `${HOST}scheduler`,
 };
 
 export const USER = {
   createOne: `${HOST}user`,
   updateOne: `${HOST}user`,
   changePassword: `${HOST}user`,
-  fetch: `${HOST}user/`,
-  removeOne: `${HOST}user/`,
-  getById: `${HOST}user/`,
+  fetch: `${HOST}user`,
+  removeOne: `${HOST}user`,
+  getById: `${HOST}user`,
   aggregate: `${HOST}user?action=aggregate`,
-  search: `${HOST}user/`,
-  searchMultiple: `${HOST}user/`
+  search: `${HOST}user`,
+  searchMultiple: `${HOST}user`
 };
 
 export const INVOICE = {
   createOne: `${HOST}invoice`,
   updateOne: `${HOST}invoice`,
-  removeOne: `${HOST}invoice/`,
+  removeOne: `${HOST}invoice`,
   fetchMyInvoices: `${HOST}invoice?action=myInvoices`,
   fetchInvoices: `${HOST}invoice`,
   aggregate: `${HOST}invoice?action=aggregate`,
@@ -66,9 +66,9 @@ export const STRIPE = {
 export const PROJECT = {
   createOne: `${HOST}project`,
   updateOne: `${HOST}project`,
-  fetchOne: `${HOST}project/`,
-  fetch: `${HOST}project/`,
-  removeOne: `${HOST}project/`,
+  fetchOne: `${HOST}project`,
+  fetch: `${HOST}project`,
+  removeOne: `${HOST}project`,
   paginate: `${HOST}project?action=paginate`,
   aggregate: `${HOST}project?action=aggregate`,
   recent: `${HOST}project?action=recent`,
@@ -81,26 +81,26 @@ export const PUSH_NOTIFICATION = {
 
 export const DOCUMENT = {
   uploadOne: `${HOST}project_document`,
-  fetch: `${HOST}project_document/`,
-  removeOne: `${HOST}project_document/`
+  fetch: `${HOST}project_document`,
+  removeOne: `${HOST}project_document`
 };
 
 export const TEAM = {
   addOne: `${HOST}project_team`,
-  fetch: `${HOST}project_team/`,
-  removeOne: `${HOST}project_team/`
+  fetch: `${HOST}project_team`,
+  removeOne: `${HOST}project_team`
 };
 
 export const USER_DOCUMENTS = {
   addOne: `${HOST}user/document`,
   fetch: `${HOST}user/document`,
-  removeOne: `${HOST}user/document/`
+  removeOne: `${HOST}user/document`
 };
 
 export const FENCE = {
   addOne: `${HOST}fence`,
   fetch: `${HOST}fence`,
-  removeOne: `${HOST}fence/`
+  removeOne: `${HOST}fence`
 };
 
 export const ENGINEER_SERVICE_RATE = {

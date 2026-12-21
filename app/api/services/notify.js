@@ -15,7 +15,7 @@ export async function sendUserNotification({ userId, title, body, screen, screen
     try {
 
         const device = await DeviceToken.findOne({ user: userId});
-        console.log('Sending notification to user:', userId._id, 'with FCM tokens:', device?.token);
+        console.log('Sending notification to user:', userId);
         if (device?.token) {
             const notificationService = new FCMNotificationService();
             const result = await notificationService.sendNotification(

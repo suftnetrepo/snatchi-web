@@ -1,6 +1,12 @@
-import { v2 as cloudinary } from 'cloudinary';
+import { statusFromError } from '../utils/httpError';
+import { cloudinary } from '../utils/cloudinaryConfig';
 import { logger } from '../utils/logger';
-import { createDocument, getDocuments, removeDocument } from '../services/projectDocument';
+import {
+  assertCanManageProjectDocuments,
+  createDocument,
+  getDocuments,
+  removeDocument
+} from '../services/projectDocument';
 const { NextResponse } = require('next/server');
 import { getUserSession } from '@/utils/generateToken';
 import { assertDocumentFileSize, releaseEntitlement, reserveEntitlement } from '../services/entitlements';
@@ -9,11 +15,7 @@ export const config = {
   api: { bodyParser: false }
 };
 
-cloudinary.config({
-  cloud_name: process.env.NEXT_PUBLIC_CLOUD_NAME,
-  api_key: process.env.NEXT_PUBLIC_CLOUD_API_KEY,
-  api_secret: process.env.NEXT_PUBLIC_CLOUD_SECRETE
-});
+const canManageDocuments = (user) => user?.role !== 'guest';
 
 const ALLOWED_FILE_TYPES = new Map([
   ['image/jpeg', 'Image'],
@@ -54,10 +56,16 @@ export const POST = async (req) => {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    if (!canManageDocuments(user)) {
+      return NextResponse.json({ error: 'You do not have permission to manage project documents' }, { status: 403 });
+    }
+
     const formData = await req.formData();
 
     const documentName = formData.get('document_name');
     const id = formData.get('id');
+
+    await assertCanManageProjectDocuments(user, id);
 
     const file = formData.get('file');
     if (!file || file.size === 0) {
@@ -138,7 +146,7 @@ export const GET = async (req) => {
     return NextResponse.json({ data: results }, { status: 200 });
   } catch (error) {
     logger.error(error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: error.message }, { status: statusFromError(error) });
   }
 };
 
@@ -153,6 +161,12 @@ export const DELETE = async (req) => {
     const id = url.searchParams.get('id');
     const projectId = url.searchParams.get('projectId');
 
+    if (!canManageDocuments(user)) {
+      return NextResponse.json({ error: 'You do not have permission to manage project documents' }, { status: 403 });
+    }
+
+    await assertCanManageProjectDocuments(user, projectId);
+
     const deleted = await removeDocument(user.integrator, projectId, id);
     try {
       await deleteCloudinaryAsset(deleted);
@@ -162,6 +176,6 @@ export const DELETE = async (req) => {
     return NextResponse.json({ success: true, data: true }, { status: 200 });
   } catch (error) {
     logger.error(error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: error.message }, { status: statusFromError(error) });
   }
 };

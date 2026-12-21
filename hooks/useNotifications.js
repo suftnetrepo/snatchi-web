@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/api';
 import { useState, useCallback, useRef } from 'react';
 
 /**
@@ -46,13 +47,14 @@ export function useNotifications() {
           offsetRef.current = 0;
         }
 
-        const url = new URL('/api/notifications', window.location.origin);
-        url.searchParams.set('limit', Math.min(limit, 100));
-        url.searchParams.set('offset', offsetRef.current);
-        url.searchParams.set('unread', unreadOnly.toString());
-        url.searchParams.set('archived', archived.toString());
+        const params = new URLSearchParams({
+          limit: String(Math.min(limit, 100)),
+          offset: String(offsetRef.current),
+          unread: unreadOnly.toString(),
+          archived: archived.toString(),
+        });
 
-        const response = await fetch(url.toString(), {
+        const response = await apiFetch(`/api/notifications?${params.toString()}`, {
           credentials: 'include' // Include cookies for authentication
         });
 
@@ -116,7 +118,7 @@ export function useNotifications() {
    */
   const markAsRead = useCallback(async (notificationId) => {
     try {
-      const response = await fetch('/api/notifications', {
+      const response = await apiFetch('/api/notifications', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include', // Include cookies for authentication
@@ -151,7 +153,7 @@ export function useNotifications() {
    */
   const markAllAsRead = useCallback(async () => {
     try {
-      const response = await fetch('/api/notifications', {
+      const response = await apiFetch('/api/notifications', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include', // Include cookies for authentication
@@ -184,7 +186,7 @@ export function useNotifications() {
    */
   const archiveNotification = useCallback(async (notificationId) => {
     try {
-      const response = await fetch('/api/notifications', {
+      const response = await apiFetch('/api/notifications', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include', // Include cookies for authentication
@@ -215,7 +217,7 @@ export function useNotifications() {
    */
   const deleteNotification = useCallback(async (notificationId) => {
     try {
-      const response = await fetch('/api/notifications', {
+      const response = await apiFetch('/api/notifications', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include', // Include cookies for authentication

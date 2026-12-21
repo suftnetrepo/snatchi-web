@@ -1,4 +1,5 @@
 'use client';
+import AvatarImage from '../../../../src/components/reuseable/AvatarImage';
 
 import React, { useEffect, useState } from 'react';
 import { Alert, Form, Spinner } from 'react-bootstrap';
@@ -145,10 +146,9 @@ const SettingsPage = () => {
       <Form className={styles.profileCard}>
         <div className={styles.avatarSection}>
           <div className={styles.avatar}>
-            <img
-              src={previewUrl || fields?.secure_url || '/img/blank.png'}
+            <AvatarImage
+              src={previewUrl || fields?.secure_url}
               alt={`${fields?.name || 'Organisation'} profile`}
-              onError={(event) => { event.currentTarget.src = '/img/blank.png'; }}
             />
           </div>
           <div>

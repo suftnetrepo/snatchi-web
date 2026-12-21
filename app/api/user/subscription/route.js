@@ -1,3 +1,4 @@
+import { statusFromError } from '../../utils/httpError';
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/auth';
@@ -20,8 +21,14 @@ export async function GET(req) {
     // Connect to database
     await mongoConnect();
 
-    // Get integrator by user ID (assuming user.id is the integrator ID)
-    const integrator = await Integrator.findById(session.user.id);
+    if (!session.user.integrator) {
+      return NextResponse.json(
+        { error: 'No integrator linked to this user' },
+        { status: 404 }
+      );
+    }
+
+    const integrator = await Integrator.findById(session.user.integrator);
 
     if (!integrator) {
       return NextResponse.json(
@@ -55,7 +62,7 @@ export async function GET(req) {
     logger.error('Error fetching subscription:', error);
     return NextResponse.json(
       { error: 'Failed to fetch subscription details' },
-      { status: 500 }
+      { status: statusFromError(error) }
     );
   }
 }

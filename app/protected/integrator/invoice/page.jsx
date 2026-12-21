@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { FaDatabase, FaEye, FaFileCsv, FaFileInvoice, FaSearch } from 'react-icons/fa';
+import { FaEye, FaFileCsv, FaFileInvoice, FaSearch } from 'react-icons/fa';
 import { MdChevronLeft, MdChevronRight, MdFirstPage, MdLastPage, MdDateRange, MdClose } from 'react-icons/md';
 import { useInvoice } from '../../../../hooks/useInvoice';
 import ErrorDialogue from '../../../../src/components/elements/errorDialogue';
@@ -21,8 +21,6 @@ const Invoice = () => {
   const [dateTo, setDateTo] = useState('');
   const [show, setShow] = useState(false);
   const [invoice, setInvoice] = useState(null);
-  const [seeding, setSeeding] = useState(false);
-  const [seedError, setSeedError] = useState('');
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
   const { data, error, loading, totalCount, handleFetch, handleEditInvoice, success, handleReset } = useInvoice();
   const totalPages = Math.max(1, Math.ceil((totalCount || 0) / pageSize));
@@ -57,26 +55,6 @@ const Invoice = () => {
     setShow(true);
   };
 
-  const seedInvoices = async () => {
-    if (seeding) return;
-    setSeeding(true);
-    setSeedError('');
-    try {
-      const response = await fetch('/api/invoice/seed', { method: 'POST', credentials: 'include' });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Unable to seed invoices');
-      setPage(1);
-      setSearchQuery('');
-      setDateFrom('');
-      setDateTo('');
-      await handleFetch({ pageIndex: 1, pageSize, sortBy: [{ id: 'createdAt', desc: true }], searchQuery: '' });
-    } catch (seedError) {
-      setSeedError(seedError.message || 'Unable to seed invoices');
-    } finally {
-      setSeeding(false);
-    }
-  };
-
   return (
     <main className={styles.page}>
       <section className={styles.hero}>
@@ -86,14 +64,6 @@ const Invoice = () => {
           <p>Review billing records, amounts and payment status from one place.</p>
         </div>
         <div className={styles.heroActions}>
-          {process.env.NODE_ENV === 'development' && (
-            <div className={styles.seedControl}>
-              <button type="button" onClick={seedInvoices} disabled={seeding} className={styles.seedButton}>
-                <FaDatabase /> {seeding ? 'Seeding…' : 'Seed 10 invoices'}
-              </button>
-              {seedError && <small role="alert">{seedError}</small>}
-            </div>
-          )}
           <div className={styles.heroIcon}><FaFileInvoice /></div>
         </div>
       </section>

@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/api';
 import { useState, useEffect, useCallback, useRef } from 'react';
 
 /**
@@ -26,7 +27,7 @@ export function useNotificationCount() {
     isFetchingRef.current = true;
 
     try {
-      const response = await fetch('/api/notifications/unread-count', {
+      const response = await apiFetch('/api/notifications/unread-count', {
         credentials: 'include' // Include cookies for authentication
       });
 

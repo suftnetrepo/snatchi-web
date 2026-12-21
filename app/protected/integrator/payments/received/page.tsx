@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/api';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import styles from '../received.module.css';
@@ -62,7 +63,7 @@ export default function PaymentsReceivedPage() {
           params.append('status', statusFilter);
         }
 
-        const response = await fetch(`/api/stripe/integrator/payments-received?${params}`);
+        const response = await apiFetch(`/api/stripe/integrator/payments-received?${params}`);
 
         if (!response.ok) {
           throw new Error('Failed to load payments');

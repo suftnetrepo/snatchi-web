@@ -1,3 +1,4 @@
+import { statusFromError } from '../utils/httpError';
 import Stripe from 'stripe';
 import { logger } from '../utils/logger';
 import { NextResponse } from 'next/server';
@@ -120,7 +121,7 @@ export async function POST(req) {
       ).catch((recordError) => logger.error(recordError));
       console.error(`Error processing ${event.type} event:`, handlerError);
       // Return error to Stripe so it will retry
-      return NextResponse.json({ error: 'Webhook processing failed', details: handlerError.message }, { status: 500 });
+      return NextResponse.json({ error: 'Webhook processing failed', details: handlerError.message }, { status: statusFromError(handlerError) });
     }
 
     return NextResponse.json({ received: true }, { status: 200 });
@@ -132,6 +133,6 @@ export async function POST(req) {
       rawBodyLength: rawBody?.length
     });
 
-    return NextResponse.json({ error: 'Webhook processing failed' }, { status: 500 });
+    return NextResponse.json({ error: 'Webhook processing failed' }, { status: statusFromError(error) });
   }
 }

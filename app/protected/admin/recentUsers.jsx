@@ -1,3 +1,4 @@
+import AvatarImage from '../../../src/components/reuseable/AvatarImage';
 import React, { useEffect } from 'react';
 import { Table } from 'react-bootstrap';
 import { useDashboard } from '../../../hooks/useDashboard';
@@ -43,16 +44,12 @@ const RecentUsers = () => {
 						<tr key={item._id}>
 							<td>
 								<div className="d-flex align-items-center">
-									<img
-									src={item.secure_url || '/img/blank.png'}
+									<AvatarImage
+									src={item.secure_url}
 										alt={item.name}
 										className="rounded-circle me-2"
 										width="40"
 										height="40"
-										onError={(e) => {
-											e.target.onerror = null;
-											e.target.src = "/img/blank.png";
-										}}
 									/>
 									<span>{item.name}</span>
 								</div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/api';
 import React, { useState, useEffect, useRef } from 'react';
 import { CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import styles from './PaymentModal.module.css';
@@ -78,7 +79,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     const fetchModalData = async () => {
       try {
         setLoading(true);
-        const response = await fetch(`/api/stripe/payment/data?schedulerId=${schedulerId}&engineerId=${engineerId}&receivingIntegratorId=${receivingIntegratorId}`);
+        const response = await apiFetch(`/api/stripe/payment/data?schedulerId=${schedulerId}&engineerId=${engineerId}&receivingIntegratorId=${receivingIntegratorId}`);
         const data = await parseResponseBody(response);
         
         if (!response.ok) {
@@ -98,7 +99,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
   // Create payment intent
   const createPaymentIntent = async () => {
-    const response = await fetch('/api/stripe/payment/create-intent', {
+    const response = await apiFetch('/api/stripe/payment/create-intent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ schedulerId, amount }),
@@ -142,7 +143,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         setCardError(result.error.message || 'Payment failed');
         onError(result.error.message || 'Payment failed');
       } else if (result.paymentIntent?.status === 'succeeded') {
-        const confirmResponse = await fetch('/api/stripe/payment/confirm', {
+        const confirmResponse = await apiFetch('/api/stripe/payment/confirm', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ paymentIntentId: result.paymentIntent.id }),

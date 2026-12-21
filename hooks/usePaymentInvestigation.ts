@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/api';
 import { useEffect, useState } from 'react';
 
 type ReconciliationResult = {
@@ -83,7 +84,7 @@ export const usePaymentInvestigation = (
   const fetchInvestigation = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`/api/admin/payments/investigate/${paymentId}`);
+      const res = await apiFetch(`/api/admin/payments/investigate/${paymentId}`);
       if (!res.ok) {
         throw new Error('Failed to load investigation');
       }
@@ -103,7 +104,7 @@ export const usePaymentInvestigation = (
 
     try {
       setRetrying(true);
-      const res = await fetch('/api/admin/payments/retry-transfer', {
+      const res = await apiFetch('/api/admin/payments/retry-transfer', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ paymentId, reason: reason.trim() })

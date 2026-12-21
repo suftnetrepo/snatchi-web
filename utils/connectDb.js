@@ -1,3 +1,4 @@
+import 'server-only';
 import mongoose, { ConnectOptions } from 'mongoose';
 
 export const mongoConnect = async () => {
@@ -5,7 +6,7 @@ export const mongoConnect = async () => {
     return;
   }
 
-  const connectionUrl = process.env.MONGODB_URL || process.env.NEXT_PUBLIC_MONGODB_URL;
+  const connectionUrl = process.env.MONGODB_URL;
 
   if (!connectionUrl) {
     console.error('MONGODB_URL is not configured');

@@ -8,7 +8,7 @@
 require('dotenv').config({ path: '.env' });
 const mongoose = require('mongoose');
 
-const mongoUri = process.env.NEXT_PUBLIC_MONGODB_URL || process.env.MONGO_URI;
+const mongoUri = process.env.MONGODB_URL;
 
 if (!mongoUri) {
   console.error('❌ MongoDB URI not found in environment variables');

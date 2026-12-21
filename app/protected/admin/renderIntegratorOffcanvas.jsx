@@ -1,3 +1,4 @@
+import { apiFetch } from '@/utils/api';
 import { useState } from 'react';
 import { Alert, Button, Container, Offcanvas, Form, Row, Col } from 'react-bootstrap';
 import { dateFormatted } from '../../../utils/helpers';
@@ -13,7 +14,7 @@ const RenderIntegratorOffcanvas = ({ show, handleClose, data }) => {
     setSaving(true);
     setMessage('');
     try {
-      const response = await fetch(`/api/admin/organisations/${data._id}/status`, {
+      const response = await apiFetch(`/api/admin/organisations/${data._id}/status`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ suspended: !suspended, reason: reason.trim() })
       });

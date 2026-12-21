@@ -3,7 +3,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Table } from '../../../../src/components/elements/table/table';
 import { Button } from 'react-bootstrap';
-import { FaDatabase } from 'react-icons/fa';
 import { useUser } from '../../../../hooks/useUser';
 import Badge from 'react-bootstrap/Badge';
 import { MdDelete } from 'react-icons/md';
@@ -29,8 +28,6 @@ const User = () => {
   const [show, setShow] = useState(false);
   const [showUserDocument, setShowUserDocument] = useState(false);
   const [fields, setFields] = useState(userValidator.fields);
-  const [seeding, setSeeding] = useState(false);
-  const [seedError, setSeedError] = useState('');
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
   const {
     data,
@@ -61,23 +58,6 @@ const User = () => {
 
   const handleCloseUserDocument = () => {
     setShowUserDocument(false);
-  };
-
-  const seedEngineers = async () => {
-    if (seeding) return;
-    setSeeding(true);
-    setSeedError('');
-    try {
-      const response = await fetch('/api/user/seed', { method: 'POST', credentials: 'include' });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Unable to seed engineers');
-      setSearchQuery('');
-      await handleFetchUsers({ pageIndex: 0, pageSize: 10, sortBy: [], searchQuery: '' });
-    } catch (seedRequestError) {
-      setSeedError(seedRequestError.message || 'Unable to seed engineers');
-    } finally {
-      setSeeding(false);
-    }
   };
 
   const columns = useMemo(
@@ -204,11 +184,6 @@ const User = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
             />
             <div className="d-flex align-items-center gap-2">
-              {process.env.NODE_ENV === 'development' && (
-                <Button type="button" size="sm" variant="outline-secondary" onClick={seedEngineers} disabled={seeding}>
-                  <FaDatabase className="me-1" /> {seeding ? 'Seeding…' : 'Seed 5 engineers'}
-                </Button>
-              )}
               <Button
                 type="button"
                 size="sm"
@@ -220,11 +195,6 @@ const User = () => {
               </Button>
             </div>
           </div>
-          {seedError && (
-            <div className="alert alert-danger py-2" role="alert">
-              {seedError}
-            </div>
-          )}
           <Table
             data={data}
             columns={columns}

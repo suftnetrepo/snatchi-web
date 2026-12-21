@@ -1,4 +1,5 @@
 'use client';
+import AvatarImage from '../../../../src/components/reuseable/AvatarImage';
 
 import React, { useEffect } from 'react';
 import { Offcanvas, ListGroup, Form, Alert, Button, Badge } from 'react-bootstrap';
@@ -116,28 +117,20 @@ const RenderTeamOffcanvas = ({ show, project, handleClose, id }) => {
                       >
                         <div className="d-flex align-items-center">
                           {team?.secure_url ? (
-                            <img
+                            <AvatarImage
                               src={team?.secure_url}
                               alt={`${team?.first_name} ${team?.last_name}`}
                               className="rounded-circle me-2"
                               width="60"
                               height="60"
-                              onError={(e) => {
-                                e.target.onerror = null;
-                                e.target.src = '/img/blank.png';
-                              }}
                             />
                           ) : (
-                            <img
-                              src={'http://'}
+                            <AvatarImage
+                              src={null}
                               alt={`${team?.first_name} ${team?.last_name}`}
                               className="rounded-circle me-2"
                               width="60"
                               height="60"
-                              onError={(e) => {
-                                e.target.onerror = null;
-                                e.target.src = '/img/blank.png';
-                              }}
                             />
                           )}
                           <div className="d-flex flex-column justify-content-start align-items-start">

@@ -1,4 +1,4 @@
-import { v2 as cloudinary } from 'cloudinary';
+import { cloudinary } from '../utils/cloudinaryConfig';
 import {
   searchUsers,
   getUsers,
@@ -19,11 +19,6 @@ import { userValidator as validateUser, userEditValidator as validateUserEdit } 
 import { getOrganisationEntitlements, isBillableMember, releaseEntitlement, reserveEntitlement } from '../services/entitlements';
 
 // Configure Cloudinary
-cloudinary.config({
-  cloud_name: process.env.NEXT_PUBLIC_CLOUD_NAME,
-  api_key: process.env.NEXT_PUBLIC_CLOUD_API_KEY,
-  api_secret: process.env.NEXT_PUBLIC_CLOUD_SECRETE
-});
 
 // Authentication middleware
 const authenticateUser = async (req) => {

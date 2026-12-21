@@ -1,3 +1,4 @@
+import AvatarImage from '../../../../src/components/reuseable/AvatarImage';
 import { Offcanvas, ListGroup, Form, Alert, InputGroup, Button } from 'react-bootstrap';
 import { useUser } from '../../../../hooks/useUser';
 import { MdAddCircleOutline } from 'react-icons/md';
@@ -60,28 +61,20 @@ const RenderChatOffcanvas = ({ show, handleClose, chatRoomId, addMemberToGroupCh
                     >
                       <div className="d-flex align-items-center">
                         {user.secure_url ? (
-                          <img
+                          <AvatarImage
                             src={user.secure_url}
                             alt={user.name}
                             className="rounded-circle me-2"
                             width="40"
                             height="40"
-                            onError={(e) => {
-                              e.target.onerror = null;
-                              e.target.src = '/img/blank.png';
-                            }}
                           />
                         ) : (
-                          <img
-                            src={'http://'}
+                          <AvatarImage
+                            src={null}
                             alt={user.name}
                             className="rounded-circle me-2"
                             width="60"
                             height="60"
-                            onError={(e) => {
-                              e.target.onerror = null;
-                              e.target.src = '/img/blank.png';
-                            }}
                           />
                         )}
                         <div className="d-flex flex-column justify-content-start align-items-start">

@@ -15,14 +15,8 @@ import {
 import { logger } from '../utils/logger';
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/utils/generateToken';
-import { v2 as cloudinary } from 'cloudinary';
+import { cloudinary } from '../utils/cloudinaryConfig';
 import { getOrganisationEntitlements, isActiveProjectStatus, releaseEntitlement, reserveEntitlement } from '../services/entitlements';
-
-cloudinary.config({
-  cloud_name: process.env.NEXT_PUBLIC_CLOUD_NAME,
-  api_key: process.env.NEXT_PUBLIC_CLOUD_API_KEY,
-  api_secret: process.env.NEXT_PUBLIC_CLOUD_SECRETE
-});
 
 const deleteProjectAttachment = async (attachment) => {
   if (!attachment?.public_id) return;

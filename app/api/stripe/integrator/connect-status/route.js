@@ -1,3 +1,4 @@
+import { statusFromError } from '../../../utils/httpError';
 /* eslint-disable linebreak-style */
 /**
  * GET /api/stripe/integrator/connect-status
@@ -12,16 +13,19 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/auth';
 import { getUserSession } from '@/utils/generateToken';
 import { logger } from '../../../utils/logger';
-import { getIntegratorConnectStatus, mapStripeConnectStatus } from '../../../services/stripeConnectService';
+import {
+  describeStripeError,
+  getIntegratorConnectStatus,
+  mapStripeConnectStatus
+} from '../../../services/stripeConnectService';
 import { mongoConnect } from '../../../../../utils/connectDb';
 
 export async function GET(req) {
+  let session = null;
   try {
     //const session = await getServerSession(authOptions);
 
-    const session = await getUserSession(req);
-
-    console.log('User session in GET /api/stripe/integrator/connect-status:', session);
+    session = await getUserSession(req);
 
     if (!session) {
       logger.warn('Unauthorized status check - no session');
@@ -124,8 +128,23 @@ export async function GET(req) {
       error: error.message,
       stack: error.stack,
       userId: session?.id,
-      integratorId: session?.integrator
+      integratorId: session?.integrator,
+      stripeErrorType: error?.type,
+      stripeErrorCode: error?.code
     });
+
+    const stripeError = describeStripeError(error);
+    if (stripeError) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: stripeError.message,
+          code: stripeError.code,
+          status: 'error'
+        },
+        { status: stripeError.status }
+      );
+    }
 
     return NextResponse.json(
       {
@@ -133,7 +152,7 @@ export async function GET(req) {
         error: 'Failed to retrieve Connect status',
         status: 'error'
       },
-      { status: 500 }
+      { status: statusFromError(error) }
     );
   }
 }

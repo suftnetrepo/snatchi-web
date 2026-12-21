@@ -1,3 +1,4 @@
+import { statusFromError } from '../../../utils/httpError';
 /* eslint-disable linebreak-style */
 /**
  * GET /api/stripe/payment/status
@@ -134,7 +135,7 @@ export async function GET(req) {
 
     return NextResponse.json(
       { error: 'Failed to retrieve payment status' },
-      { status: 500 }
+      { status: statusFromError(error) }
     );
   }
 }

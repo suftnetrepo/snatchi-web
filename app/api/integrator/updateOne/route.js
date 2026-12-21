@@ -1,14 +1,9 @@
+import { statusFromError } from '../../utils/httpError';
 import { updateIntegrator } from '../../services/integrator';
-import { v2 as cloudinary } from 'cloudinary';
+import { cloudinary } from '../../utils/cloudinaryConfig';
 import { logger } from '../../utils/logger';
 import { getUserSession } from '@/utils/generateToken';
 const { NextResponse } = require('next/server');
-
-cloudinary.config({
-  cloud_name: process.env.NEXT_PUBLIC_CLOUD_NAME,
-  api_key: process.env.NEXT_PUBLIC_CLOUD_API_KEY,
-  api_secret: process.env.NEXT_PUBLIC_CLOUD_SECRETE
-});
 
 export const config = {
   api: { bodyParser: false }
@@ -75,6 +70,6 @@ export const POST = async (req) => {
     return NextResponse.json({ data }, { status: 200 });
   } catch (error) {
     logger.error(error);
-    return NextResponse.json({ success: false, error: error.message || 'Something went wrong' }, { status: 500 });
+    return NextResponse.json({ success: false, error: error.message || 'Something went wrong' }, { status: statusFromError(error) });
   }
 };

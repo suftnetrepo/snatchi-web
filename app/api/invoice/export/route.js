@@ -1,3 +1,4 @@
+import { statusFromError } from '../../utils/httpError';
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/utils/generateToken';
 import { isValidObjectId } from '../../utils/helps';
@@ -43,6 +44,6 @@ export const GET = async (req) => {
     return new NextResponse(body, { headers: { 'Content-Type': format === 'pdf' ? 'application/pdf' : 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${filename}"`, 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     logger.error(error);
-    return NextResponse.json({ error: 'Unable to export invoice' }, { status: 500 });
+    return NextResponse.json({ error: 'Unable to export invoice' }, { status: statusFromError(error) });
   }
 };

@@ -1,4 +1,5 @@
-const HOST = process.env.NEXT_PUBLIC_BASE_URL || "https://snatchi-web.onrender.com/api/";
+// Relative so browser requests use the origin serving the page (localhost, UAT, production).
+const HOST = "/api/";
 
 const VERBS = {
   POST: 'POST',

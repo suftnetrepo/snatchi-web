@@ -30,7 +30,8 @@ export async function proxy(req) {
     const nextToken = await getToken({
       req,
       secret: process.env.NEXTAUTH_SECRET,
-      secureCookie: req.nextUrl.protocol === 'https:',
+      // Must match the cookie naming used by NextAuth (useSecureCookies in auth.js).
+      secureCookie: process.env.NODE_ENV === 'production',
     });
 
     if (nextToken) {

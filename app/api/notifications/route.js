@@ -1,3 +1,4 @@
+import { statusFromError } from '../utils/httpError';
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/utils/generateToken';
 import { logger } from '@/app/api/utils/logger';
@@ -41,7 +42,7 @@ export async function GET(req) {
     );
   } catch (error) {
     logger.error('GET /api/notifications failed', error);
-    return NextResponse.json({ success: false, error: 'something went wrong' }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'something went wrong' }, { status: statusFromError(error) });
   }
 }
 

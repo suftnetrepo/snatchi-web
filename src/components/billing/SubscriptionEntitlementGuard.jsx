@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/api';
 import { useCallback, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Button, Spinner } from 'react-bootstrap';
@@ -15,7 +16,7 @@ export default function SubscriptionEntitlementGuard({ children }) {
     setState((current) => ({ ...current, loading: true, error: '' }));
 
     try {
-      const response = await fetch('/api/stripe/entitlement', {
+      const response = await apiFetch('/api/stripe/entitlement', {
         credentials: 'include',
         cache: 'no-store'
       });

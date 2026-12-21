@@ -1,4 +1,5 @@
 'use client';
+import AvatarImage from '../../../../src/components/reuseable/AvatarImage';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { MdArrowBack, MdCalendarMonth, MdLocationOn, MdSearch, MdVerified } from 'react-icons/md';
@@ -133,13 +134,9 @@ const Search = () => {
               return (
                 <article className={styles.engineerCard} key={engineer._id}>
                   <div className={styles.cardTop}>
-                    <img
-                      src={engineer.secure_url || '/img/blank.png'}
+                    <AvatarImage
+                      src={engineer.secure_url}
                       alt={`${engineer.first_name || ''} ${engineer.last_name || ''}`.trim()}
-                      onError={(event) => {
-                        event.currentTarget.onerror = null;
-                        event.currentTarget.src = '/img/blank.png';
-                      }}
                     />
                     <div>
                       <span className={engineer.isInternal ? styles.internalBadge : styles.externalBadge}>

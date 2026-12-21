@@ -1,3 +1,4 @@
+import { statusFromError } from '../utils/httpError';
 
 import { logger } from '@/_/api/utils/logger';
 import { FCMNotificationService } from '../utils/push-notification';
@@ -44,6 +45,6 @@ export const PUT = async (req) => {
     return NextResponse.json({ success: false, data: null }, { status: 500 });
   } catch (error) {
     logger.error(error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: error.message }, { status: statusFromError(error) });
   }
 };

@@ -1,3 +1,4 @@
+import { invalidObjectIdError } from '../utils/httpError';
 const mongoose = require('mongoose');
 import { fenceValidator } from '../validator/user';
 import Fence from '../models/fence';
@@ -253,11 +254,11 @@ async function add(body) {
 
 async function remove(suid, id) {
   if (!isValidObjectId(id)) {
-    throw new Error(JSON.stringify([{ field: 'id', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('id');
   }
 
   if (!isValidObjectId(suid)) {
-    throw new Error(JSON.stringify([{ field: 'suid', message: 'Invalid MongoDB ObjectId' }]));
+    throw invalidObjectIdError('suid');
   }
 
   try {

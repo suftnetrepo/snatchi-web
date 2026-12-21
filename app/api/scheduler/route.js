@@ -13,7 +13,6 @@ import {
   getSchedulesByEngineerAndStatus,
   markSchedulesAsRead,
   getUnreadSchedulesByEngineer,
-  getSchedule,
   getSchedulesByEngineer,
   removeAll
 } from '../services/scheduler';
@@ -83,6 +82,16 @@ const provisionEngineerChatUser = async (schedule) => {
       email: engineer.email,
       error: error.message
     });
+    return null;
+  }
+};
+
+// Side effects run after the booking is persisted; a failure here must not turn a saved booking into an error response.
+const runAfterPersist = async (label, step) => {
+  try {
+    return await step();
+  } catch (error) {
+    logger.error(`${label} failed after the booking was saved`, { error: error.message });
     return null;
   }
 };
@@ -244,20 +253,21 @@ export const DELETE = async (req) => {
       return NextResponse.json({ success: false, error: 'id is required' }, { status: 400 });
     }
 
-    await remove(user?.integrator, id);
+    const deleted = await remove(user?.integrator, id);
 
-    const schedule = await getSchedule(id);
-    if (schedule?.data?.engineer) {
-      await sendUserNotification({
-        userId: schedule.data.engineer._id,
-        title: 'Removed Booking Request',
-        body: `Removed booking for ${schedule.data.title}`,
-        screen: 'project',
-        screenParams: {
-          scheduleId: schedule.data._id,
-          projectId: schedule.data.project?._id || ''
-        }
-      });
+    if (deleted?.engineer?._id) {
+      await runAfterPersist('Booking removal notification', () =>
+        sendUserNotification({
+          userId: deleted.engineer._id,
+          title: 'Removed Booking Request',
+          body: `Removed booking for ${deleted.title}`,
+          screen: 'project',
+          screenParams: {
+            scheduleId: deleted._id,
+            projectId: deleted.project?._id || ''
+          }
+        })
+      );
     }
 
     return successResponse(true);
@@ -339,20 +349,22 @@ export const POST = async (req) => {
       const fullSchedule = result.bookings?.[0];
       const engineerFirebaseUid = await provisionEngineerChatUser(fullSchedule);
       if (fullSchedule) {
-        await sendPendingNotification(fullSchedule._id, body, {
-          scheduleId: fullSchedule._id,
-          bookingGroupId: result.bookingGroupId,
-          bookingGroupSize: result.bookings.length,
-          engineerId: fullSchedule.engineer?._id,
-          projectId: fullSchedule.project?._id,
-          projectName: fullSchedule.project?.name || '',
-          startDate: fullSchedule.startDate,
-          endDate: result.bookings[result.bookings.length - 1]?.endDate,
-          startTime: fullSchedule.startTime,
-          endTime: fullSchedule.endTime,
-          status: fullSchedule.status,
-          engineerFirebaseUid
-        });
+        await runAfterPersist('Batch booking notification', () =>
+          sendPendingNotification(fullSchedule._id, body, {
+            scheduleId: fullSchedule._id,
+            bookingGroupId: result.bookingGroupId,
+            bookingGroupSize: result.bookings.length,
+            engineerId: fullSchedule.engineer?._id,
+            projectId: fullSchedule.project?._id,
+            projectName: fullSchedule.project?.name || '',
+            startDate: fullSchedule.startDate,
+            endDate: result.bookings[result.bookings.length - 1]?.endDate,
+            startTime: fullSchedule.startTime,
+            endTime: fullSchedule.endTime,
+            status: fullSchedule.status,
+            engineerFirebaseUid
+          })
+        );
       }
       return successResponse(
         {
@@ -373,26 +385,28 @@ export const POST = async (req) => {
       if (fullSchedule.engineer?.email) {
         engineerFirebaseUid = await provisionEngineerChatUser(fullSchedule);
       }
-      await sendPendingNotification(result._id, body, {
-        scheduleId: result._id,
-        engineerId: result.engineer?._id,
-        projectId: result.project?._id,
-        integratorId: result.project?.integrator,
-        projectName: result.project?.name,
-        completeAddress: result.project?.completeAddress || '',
-        latitude: result.project?.location?.coordinates[0],
-        longitude: result.project?.location?.coordinates[1],
-        radius: 200,
-        activeDays: getActiveDays(result.startDate, result.endDate),
-        startDate: result.startDate,
-        endDate: result.endDate,
-        status: result.status,
-        startTime: result.startTime,
-        endTime: result.endTime,
-        projectDescription: result.project?.description || '',
-        priority: result.project?.priority || '',
-        engineerFirebaseUid
-      });
+      await runAfterPersist('Booking notification', () =>
+        sendPendingNotification(result._id, body, {
+          scheduleId: result._id,
+          engineerId: result.engineer?._id,
+          projectId: result.project?._id,
+          integratorId: result.project?.integrator,
+          projectName: result.project?.name,
+          completeAddress: result.project?.completeAddress || '',
+          latitude: result.project?.location?.coordinates?.[0],
+          longitude: result.project?.location?.coordinates?.[1],
+          radius: 200,
+          activeDays: getActiveDays(result.startDate, result.endDate),
+          startDate: result.startDate,
+          endDate: result.endDate,
+          status: result.status,
+          startTime: result.startTime,
+          endTime: result.endTime,
+          projectDescription: result.project?.description || '',
+          priority: result.project?.priority || '',
+          engineerFirebaseUid
+        })
+      );
     }
 
     return successResponse(

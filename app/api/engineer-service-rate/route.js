@@ -115,6 +115,7 @@ export const PUT = async (req) => {
 
     const updatedRate = await updateEngineerServiceRate({
       rateId,
+      engineerId: user.id,
       serviceName: body.serviceName,
       rate: body.rate,
       rateType: body.rateType,
@@ -140,7 +141,7 @@ export const DELETE = async (req) => {
     const url = new URL(req.url);
     const rateId = url.searchParams.get('id');
 
-    const deletedRate = await deleteEngineerServiceRate(rateId);
+    const deletedRate = await deleteEngineerServiceRate({ rateId, engineerId: user.id });
 
     return successResponse({ message: 'Service rate deleted successfully', data: deletedRate });
   } catch (error) {

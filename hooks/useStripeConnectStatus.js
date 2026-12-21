@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/api';
 import { useState } from 'react';
 
 const parseResponseBody = async (response) => {
@@ -25,7 +26,7 @@ export const useStripeConnectStatus = () => {
     try {
       setConnectLoading(true);
       setConnectError(null);
-      const response = await fetch('/api/stripe/integrator/connect-status');
+      const response = await apiFetch('/api/stripe/integrator/connect-status');
       const data = await parseResponseBody(response);
 
       if (!response.ok) {
@@ -44,7 +45,7 @@ export const useStripeConnectStatus = () => {
     try {
       setConnectLoading(true);
       setConnectError(null);
-      const response = await fetch('/api/stripe/integrator/create-onboarding-link', {
+      const response = await apiFetch('/api/stripe/integrator/create-onboarding-link', {
         method: 'POST'
       });
       const data = await parseResponseBody(response);
@@ -67,7 +68,7 @@ export const useStripeConnectStatus = () => {
     try {
       setConnectLoading(true);
       setConnectError(null);
-      const response = await fetch('/api/stripe/integrator/refresh-onboarding', {
+      const response = await apiFetch('/api/stripe/integrator/refresh-onboarding', {
         method: 'POST'
       });
       const data = await parseResponseBody(response);
