@@ -20,45 +20,11 @@ $prefix: ''; // Define the prefix variable if it's not already defined in variab
   .sidebar-nav {
     overflow-x: hidden;
     overflow-y: auto;
+    min-height: 0;
     border-top-color: var(--sidebar-border-color) !important;
-
-    .integrator-sidebar-nav {
-      min-height: 100%;
-    }
-
-    .sidebar-help-nav {
-      flex: 0 0 auto;
-      padding-top: 0.5rem;
-      border-top: 1px solid var(--sidebar-border-color);
-    }
 
     .nav-title {
       font-size: 80%;
-    }
-
-    .nav-link {
-      color: $sidebar-link-color;
-
-      &:hover {
-        color: $sidebar-link-color-hover;
-        text-decoration: none;
-        background: $sidebar-link-background-hover;
-      }
-
-      &.active {
-        color: #fff;
-        background: #4f46e5;
-        font-weight: bold;                            
-        border-left: 4px solid #818cf8;
-        text-decoration: none;
-
-        .nav-icon {
-        }
-      }
-
-      .nav-icon {
-        flex: 0 0 4rem;
-      }
     }
 
     .nav-group {
@@ -84,21 +50,38 @@ $prefix: ''; // Define the prefix variable if it's not already defined in variab
     }
   }
 
-  .sidebar-toggler {
-    flex: 0 0 $sidebar-toggler-height;
-    background: var(--sidebar-toggler-background);
-    color: $sidebar-toggler-color;
-    border-top-color: var(--sidebar-border-color) !important;
+  .nav-link {
+    color: $sidebar-link-color;
 
     &:hover {
-      background: $sidebar-toggler-background-hover;
-      color: $sidebar-toggler-color-hover;
+      color: $sidebar-link-color-hover;
+      text-decoration: none;
+      background: $sidebar-link-background-hover;
     }
 
-    .sidebar-toggler-chevron {
-      transition: transform 0.15s;
+    &.active {
+      color: #fff;
+      background: #4f46e5;
+      font-weight: bold;                            
+      border-left: 4px solid #818cf8;
+      text-decoration: none;
+
+      .nav-icon {
+      }
+    }
+
+    .nav-icon {
+      flex: 0 0 4rem;
     }
   }
+
+  .sidebar-footer-nav {
+    flex: 0 0 auto;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-top-color: var(--sidebar-border-color) !important;
+  }
+
 
   & {
     margin-left: calc(-1 * var(--sidebar-width));
@@ -133,43 +116,6 @@ $prefix: ''; // Define the prefix variable if it's not already defined in variab
     }
   }
 
-  // Sidebar narrow styling, only for md and up
-  @include media-breakpoint-up(md) {
-    &.sidebar-narrow {
-      .sidebar-toggler {
-        .sidebar-toggler-chevron {
-          transform: rotate(180deg);
-        }
-      }
-
-      &:not(:hover) {
-        --sidebar-width: 0;
-
-        .sidebar-brand {
-          .sidebar-brand-full {
-            display: none !important;
-          }
-
-          .sidebar-brand-narrow {
-            display: flex !important;
-          }
-        }
-
-        .nav-title,
-        .nav-group-items {
-          display: none;
-        }
-
-        & + .wrapper {
-          --sidebar-width: 4rem;
-        }
-
-        .nav-link {
-          white-space: nowrap;
-        }
-      }
-    }
-  }
 }
 
 .sidebar-overlay {
