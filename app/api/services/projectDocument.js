@@ -1,4 +1,4 @@
-import { invalidObjectIdError } from '../utils/httpError';
+import { HttpError, invalidObjectIdError } from '../utils/httpError';
 import { documentValidator } from '../validator/user';
 import Project from '../models/project';
 import { isValidObjectId } from '../utils/helps';
@@ -20,12 +20,13 @@ async function getDocuments(suid, projectId) {
     const project = await Project.findOne({ integrator: suid, _id: projectId }, { attachments: 1, _id : 0 });
 
     if (!project) {
-      throw new Error('Project not found for the given integrator ID');
+      throw new HttpError('Project not found for the given integrator ID', 404);
     }
 
     return project.attachments;
   } catch (error) {
     logger.error(error);
+    if (error instanceof HttpError) throw error;
     throw new Error('An unexpected error occurred. Please try again.');
   }
 }
@@ -47,7 +48,7 @@ async function createDocument(suid, projectId, body) {
     );
 
     if (!project) {
-      throw new Error('Project not found for the given integrator ID');
+      throw new HttpError('Project not found for the given integrator ID', 404);
     }
 
     const createdDocument = project.attachments[project.attachments.length - 1];
@@ -55,6 +56,7 @@ async function createDocument(suid, projectId, body) {
     return createdDocument;
   } catch (error) {
     logger.error(error);
+    if (error instanceof HttpError) throw error;
     throw new Error('An unexpected error occurred. Please try again.');
   }
 }
@@ -79,7 +81,7 @@ async function removeDocument(suid, projectId, id) {
     );
 
     if (!existingProject?.attachments?.length) {
-      throw new Error('Document not found for the given project');
+      throw new HttpError('Document not found for the given project', 404);
     }
 
     const document = existingProject.attachments[0].toObject();
@@ -90,12 +92,13 @@ async function removeDocument(suid, projectId, id) {
     );
 
     if (!project) {
-      throw new Error('Project not found for the given integrator ID');
+      throw new HttpError('Project not found for the given integrator ID', 404);
     }
 
     return document;
   } catch (error) {
     logger.error(error);
+    if (error instanceof HttpError) throw error;
     throw new Error('An unexpected error occurred. Please try again.');
   }
 }

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import NextLink from '@/components/reuseable/links/NextLink';
 import Button from 'react-bootstrap/Button';
 import { useRouter } from 'next/navigation';
-import { signIn, getCsrfToken, getSession } from 'next-auth/react';
+import { signIn, signOut, getCsrfToken, getSession } from 'next-auth/react';
 import { loginValidator } from '../../../../validator/loginValidator';
 import { validate } from '../../../../validator/validator';
 import { useSecure } from '../../../../hooks/useSecure';
@@ -45,14 +45,26 @@ const LoginForm = () => {
     const returnUrl = urlParams.get('returnUrl');
 
     const updatedSession = await getSession();
+    const role = updatedSession?.user?.role;
 
-    const redirectPath =
-      returnUrl ??
-      {
-        admin: '/protected/admin/dashboard',
-        integrator: '/protected/integrator/dashboard',
-        guest: '/protected/guest/dashboard'
-      }[updatedSession?.user?.role];
+    if (role === 'engineer') {
+      await signOut({ redirect: false });
+      handleError('Engineer accounts sign in through the Snatchi mobile app. Web access is not available for this account.');
+      return;
+    }
+
+    const dashboardPath = {
+      admin: '/protected/admin/dashboard',
+      integrator: '/protected/integrator/dashboard',
+      guest: '/protected/guest/dashboard'
+    }[role];
+
+    const redirectPath = returnUrl ?? dashboardPath;
+    if (!redirectPath) {
+      await signOut({ redirect: false });
+      handleError('This account does not have web access.');
+      return;
+    }
 
     router.push(redirectPath);
   };

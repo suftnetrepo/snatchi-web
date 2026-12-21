@@ -1,5 +1,5 @@
 import { statusFromError } from '../utils/httpError';
-import { v2 as cloudinary } from 'cloudinary';
+import { cloudinary } from '../utils/cloudinaryConfig';
 import { logger } from '../utils/logger';
 import { createDocument, getDocuments, removeDocument } from '../services/projectDocument';
 const { NextResponse } = require('next/server');
@@ -11,12 +11,6 @@ export const config = {
 };
 
 const canManageDocuments = (user) => user?.role !== 'guest';
-
-cloudinary.config({
-  cloud_name: process.env.NEXT_PUBLIC_CLOUD_NAME,
-  api_key: process.env.NEXT_PUBLIC_CLOUD_API_KEY,
-  api_secret: process.env.NEXT_PUBLIC_CLOUD_SECRETE
-});
 
 const ALLOWED_FILE_TYPES = new Map([
   ['image/jpeg', 'Image'],

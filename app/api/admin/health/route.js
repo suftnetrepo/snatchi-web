@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/app/api/utils/admin';
+import { isCloudinaryConfigured } from '../../utils/cloudinaryConfig';
 
 const configured = (value) => Boolean(String(value || '').trim());
 
@@ -12,7 +13,7 @@ export async function GET() {
     stripe: { status: configured(process.env.STRIPE_SECRET_KEY) ? 'configured' : 'missing' },
     email: { status: configured(process.env.BREVO_API_KEY) && configured(process.env.BREVO_FROM_EMAIL || process.env.USER_NAME) ? 'configured' : 'missing' },
     firebase: { status: configured(process.env.FIREBASE_PROJECT_ID) || configured(process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) ? 'configured' : 'missing' },
-    cloudinary: { status: configured(process.env.NEXT_PUBLIC_CLOUD_NAME) && configured(process.env.NEXT_PUBLIC_CLOUD_API_KEY) && configured(process.env.NEXT_PUBLIC_CLOUD_SECRETE) ? 'configured' : 'missing' }
+    cloudinary: { status: isCloudinaryConfigured() ? 'configured' : 'missing' }
   };
   return NextResponse.json({
     success: true,

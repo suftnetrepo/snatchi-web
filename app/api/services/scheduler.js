@@ -580,12 +580,16 @@ async function remove(suid, id) {
   }
 
   try {
-    const deleted = await Scheduler.findOneAndDelete({
+    const existing = await Scheduler.findOne({ _id: id, integrator: suid }).select('_id');
+    if (!existing) throw serviceError('Booking not found', 404);
+
+    const deletableFilter = {
       _id: id,
       integrator: suid,
       status: { $in: [SCHEDULER_STATUS.PENDING, SCHEDULER_STATUS.DECLINED, SCHEDULER_STATUS.CANCELLED] },
       paymentStatus: { $ne: 'succeeded' }
-    })
+    };
+    const deleted = await Scheduler.findOneAndDelete(deletableFilter)
       .populate('engineer', 'first_name last_name email _id')
       .populate('project', 'name _id');
     if (!deleted) throw serviceError('Only unpaid pending, declined, or cancelled bookings can be deleted', 409);
@@ -617,7 +621,7 @@ async function getByProjectDateRange(projectId, integratorId) {
     const project = await Project.findOne({ _id: projectId, integrator: integratorId }, { startDate: 1, endDate: 1 });
 
     if (!project) {
-      throw new Error('Project not found');
+      throw serviceError('Project not found', 404);
     }
 
     // Find all schedules for this project that fall within the project's date range
