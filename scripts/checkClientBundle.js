@@ -24,6 +24,8 @@ const FORBIDDEN_PATTERNS = [
 const STATIC_PUBLIC_SECRET_REF = /process\.env\.NEXT_PUBLIC_[A-Z0-9_]*(SECRET|SECRETE|PASSWORD|MONGO|PRIVATE|API_KEY|_TOKEN)[A-Z0-9_]*/;
 
 const SECRET_ENV_NAME = /(MONGODB_URL|SECRET|PASSWORD|PRIVATE|STRIPE_.*KEY|API_KEY|_TOKEN)/i;
+// Stripe publishable keys are designed to be inlined into the browser bundle.
+const PUBLIC_BY_DESIGN = new Set(['NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY']);
 
 function walk(dir, accept) {
   if (!fs.existsSync(dir)) return [];
@@ -58,7 +60,10 @@ function main() {
 
   const bundleFiles = listBundleFiles(STATIC_DIR);
   const envSecrets = Object.entries(process.env)
-    .filter(([name, value]) => SECRET_ENV_NAME.test(name) && typeof value === 'string' && value.length >= 12)
+    .filter(
+      ([name, value]) =>
+        SECRET_ENV_NAME.test(name) && !PUBLIC_BY_DESIGN.has(name) && typeof value === 'string' && value.length >= 12
+    )
     .map(([name, value]) => ({ name, value }));
 
   for (const file of bundleFiles) {

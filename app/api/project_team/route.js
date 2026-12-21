@@ -33,6 +33,10 @@ export const DELETE = async (req) => {
     const id = url.searchParams.get('id');
     const projectId = url.searchParams.get('projectId');
 
+    if (!['integrator', 'manager'].includes(user.role)) {
+      return NextResponse.json({ success: false, error: 'You do not have permission to manage project teams' }, { status: 403 });
+    }
+
     const deleted = await removeOne(user?.integrator, projectId, id);
     return NextResponse.json({ success: true, data: deleted }, { status: 200 });
   } catch (error) {

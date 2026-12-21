@@ -7,6 +7,23 @@ import { logger } from '../utils/logger';
 
 mongoConnect()
 
+// Engineers may only manage documents on projects they are assigned to; other roles are org-scoped.
+async function assertCanManageProjectDocuments(user, projectId) {
+  if (!isValidObjectId(projectId)) {
+    throw invalidObjectIdError('projectId');
+  }
+
+  if (user?.role !== 'engineer') return;
+
+  const isAssigned =
+    isValidObjectId(user.id) &&
+    (await Project.exists({ integrator: user.integrator, _id: projectId, 'assignedTo.id': user.id }));
+
+  if (!isAssigned) {
+    throw new HttpError('You are not assigned to this project', 403);
+  }
+}
+
 async function getDocuments(suid, projectId) {
   if (!isValidObjectId(suid)) {
     throw invalidObjectIdError('id');
@@ -103,4 +120,4 @@ async function removeDocument(suid, projectId, id) {
   }
 }
 
-export { getDocuments, removeDocument, createDocument };
+export { assertCanManageProjectDocuments, getDocuments, removeDocument, createDocument };

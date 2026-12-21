@@ -1,7 +1,12 @@
 import { statusFromError } from '../utils/httpError';
 import { cloudinary } from '../utils/cloudinaryConfig';
 import { logger } from '../utils/logger';
-import { createDocument, getDocuments, removeDocument } from '../services/projectDocument';
+import {
+  assertCanManageProjectDocuments,
+  createDocument,
+  getDocuments,
+  removeDocument
+} from '../services/projectDocument';
 const { NextResponse } = require('next/server');
 import { getUserSession } from '@/utils/generateToken';
 import { assertDocumentFileSize, releaseEntitlement, reserveEntitlement } from '../services/entitlements';
@@ -59,6 +64,8 @@ export const POST = async (req) => {
 
     const documentName = formData.get('document_name');
     const id = formData.get('id');
+
+    await assertCanManageProjectDocuments(user, id);
 
     const file = formData.get('file');
     if (!file || file.size === 0) {
@@ -157,6 +164,8 @@ export const DELETE = async (req) => {
     if (!canManageDocuments(user)) {
       return NextResponse.json({ error: 'You do not have permission to manage project documents' }, { status: 403 });
     }
+
+    await assertCanManageProjectDocuments(user, projectId);
 
     const deleted = await removeDocument(user.integrator, projectId, id);
     try {
