@@ -19,7 +19,7 @@ export async function getUserSession(req, { allowInactiveSubscription = false } 
     const token = await getToken({
       req: req,
       secret: process.env.NEXTAUTH_SECRET,
-      secureCookie: false
+      secureCookie: process.env.NODE_ENV === 'production'
     });
     
     // If token found in cookies, return it
