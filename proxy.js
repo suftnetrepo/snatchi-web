@@ -1,8 +1,27 @@
 import { NextResponse } from 'next/server';
 import { AuthService } from './lib/AuthService';
 import { getToken } from 'next-auth/jwt';
+import { applyCorsHeaders, applyCorsPreflightHeaders, getAllowedCorsOrigin, isCorsPreflight } from './lib/cors';
+
+const PROTECTED_API_PREFIXES = [
+  '/api/project',
+  '/api/project_document',
+  '/api/project_team',
+  '/api/admin',
+  '/api/task',
+  '/api/task_comment',
+  '/api/task_document',
+  '/api/task_team',
+  '/api/user',
+  '/api/integrator',
+  '/api/invoice',
+  '/api/notifications',
+  '/api/scheduler',
+];
 
 const isApiRoute = (pathname) => pathname.startsWith('/api');
+const isProtectedApiRoute = (pathname) =>
+  PROTECTED_API_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 const isAdminRoute = (pathname) =>
   pathname.startsWith('/protected/admin') || pathname.startsWith('/api/admin');
 
@@ -15,6 +34,23 @@ const denyAdminAccess = (req) => {
 };
 
 export async function proxy(req) {
+  const { pathname } = req.nextUrl;
+  if (!isApiRoute(pathname)) return authenticate(req);
+
+  const origin = req.headers.get('origin');
+  const allowedOrigin = getAllowedCorsOrigin(origin);
+  if (isCorsPreflight(req.method, origin)) {
+    const headers = new Headers();
+    applyCorsPreflightHeaders(headers, allowedOrigin);
+    return new NextResponse(null, { status: 204, headers });
+  }
+
+  const response = isProtectedApiRoute(pathname) ? await authenticate(req) : NextResponse.next();
+  applyCorsHeaders(response.headers, allowedOrigin);
+  return response;
+}
+
+async function authenticate(req) {
   try {
     const { pathname } = req.nextUrl;
 
@@ -78,20 +114,5 @@ export async function proxy(req) {
 }
 
 export const config = {
-  matcher: [
-    '/protected/:path*',
-    '/api/project/:path*',
-    '/api/project_document/:path*',
-    '/api/project_team/:path*',
-    '/api/admin/:path*',
-    '/api/task/:path*',
-    '/api/task_comment/:path*',
-    '/api/task_document/:path*',
-    '/api/task_team/:path*',
-    '/api/user/:path*',
-    '/api/integrator/:path*',
-    '/api/invoice/:path*',
-    '/api/notifications/:path*',
-    '/api/scheduler/:path*'
-  ]
+  matcher: ['/protected/:path*', '/api/:path*']
 };
