@@ -1,4 +1,5 @@
-import admin from 'firebase-admin';
+import { getApps } from 'firebase-admin/app';
+import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { logger } from '../utils/logger';
 import firebaseAuthService from './firebaseAuthService';
 
@@ -30,10 +31,10 @@ const BOOKING_CHAT_TYPE = 'schedule';
  * @throws {Error} If Firebase Admin is not initialized
  */
 const getFirestoreDb = () => {
-  if (!admin.apps.length) {
+  if (!getApps().length) {
     throw new Error('Firebase Admin not initialized. Ensure Firebase is configured before using chat services.');
   }
-  return admin.firestore();
+  return getFirestore();
 };
 
 /**
@@ -69,7 +70,7 @@ const resolveUniqueParticipants = (engineerId, bookingIntegratorId, engineerInte
  * @returns {object} Conversation metadata
  */
 const buildConversationMetadata = (scheduleId, title, participantIds, createdBy) => {
-  const timestamp = admin.firestore.Timestamp.now();
+  const timestamp = Timestamp.now();
   
   return {
     id: `schedule_${scheduleId}`,
@@ -159,7 +160,7 @@ const createBookingConversation = async (scheduleId, title, participantIds, crea
 const sendBookingSystemMessage = async (conversationId, title) => {
   try {
     const db = getFirestoreDb();
-    const timestamp = admin.firestore.Timestamp.now();
+    const timestamp = Timestamp.now();
     
     const systemMessage = {
       _id: `system_${timestamp.toMillis()}`,

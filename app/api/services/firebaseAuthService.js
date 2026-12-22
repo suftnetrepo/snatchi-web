@@ -1,4 +1,6 @@
-import admin from 'firebase-admin';
+import { initializeApp, applicationDefault, cert, getApps } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { logger } from '../utils/logger';
 
 /**
@@ -24,17 +26,17 @@ const DEFAULT_DISPLAY_NAME_SUFFIX = '(Auto-provisioned)';
  * Initialize Firebase Admin SDK if not already initialized
  */
 const initializeFirebaseAdmin = () => {
-  if (admin.apps.length) return;
+  if (getApps().length) return;
 
   try {
     if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-      admin.initializeApp({
-        credential: admin.credential.applicationDefault()
+      initializeApp({
+        credential: applicationDefault()
       });
     } else {
       const serviceAccount = require('../data/snatchichat-firebase-adminsdk-1vpcs-43f8bd737e.json');
-      admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount)
+      initializeApp({
+        credential: cert(serviceAccount)
       });
     }
     console.log('[FIREBASE AUTH SERVICE] Firebase Admin initialized successfully');
@@ -50,7 +52,7 @@ const initializeFirebaseAdmin = () => {
  */
 const getFirebaseAuth = () => {
   initializeFirebaseAdmin();
-  return admin.auth();
+  return getAuth();
 };
 
 /**
@@ -59,7 +61,7 @@ const getFirebaseAuth = () => {
  */
 const getFirestoreDb = () => {
   initializeFirebaseAdmin();
-  return admin.firestore();
+  return getFirestore();
 };
 
 /**
@@ -74,7 +76,7 @@ const createFirestoreUserDoc = async (uid, email, displayName = '') => {
   
   try {
     const db = getFirestoreDb();
-    const timestamp = admin.firestore.Timestamp.now();
+    const timestamp = Timestamp.now();
     
     const userDoc = {
       email,
