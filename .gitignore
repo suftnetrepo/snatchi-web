@@ -53,3 +53,6 @@ stderr.log
 app/api/data/snatchichat-firebase-adminsdk-*.json
 app/api/data/snatchichat-firebase-adminsdk-*.json
 release/
+
+# One-off local credential note (never commit)
+reset-password.txt

@@ -6,6 +6,7 @@ import { signIn, signOut, getCsrfToken, getSession } from 'next-auth/react';
 import { loginValidator } from '../../../../validator/loginValidator';
 import { validate } from '../../../../validator/validator';
 import { useSecure } from '../../../../hooks/useSecure';
+import { signInChatWithCustomToken } from '../../../../firebase/chatSignIn';
 import LoadingButton from '../button';
 
 const LoginForm = () => {
@@ -65,6 +66,8 @@ const LoginForm = () => {
       handleError('This account does not have web access.');
       return;
     }
+
+    await signInChatWithCustomToken();
 
     router.push(redirectPath);
   };

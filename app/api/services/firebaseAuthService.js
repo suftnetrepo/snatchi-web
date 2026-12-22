@@ -337,9 +337,23 @@ const provisionParticipantUIDs = async (participants) => {
   }
 };
 
+/**
+ * Mint a Firebase custom token for an already-authenticated Snatchi user.
+ * The browser exchanges this token with signInWithCustomToken, so no shared
+ * password is sent to the client.
+ * @param {string} email - Authenticated user's email address
+ * @param {string} displayName - Optional display name used if the Auth user must be created
+ * @returns {string} Firebase custom token
+ */
+const createChatCustomToken = async (email, displayName = '') => {
+  const uid = await ensureFirebaseAuthUser(email, displayName);
+  return getFirebaseAuth().createCustomToken(uid);
+};
+
 export {
   ensureFirebaseAuthUser,
   provisionParticipantUIDs,
   findFirebaseUserByEmail,
-  createFirebaseAuthUser
+  createFirebaseAuthUser,
+  createChatCustomToken
 };
