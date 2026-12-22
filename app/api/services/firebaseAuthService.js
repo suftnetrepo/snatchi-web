@@ -1,4 +1,5 @@
-import { initializeApp, applicationDefault, cert, getApps } from 'firebase-admin/app';
+import { readFileSync } from 'fs';
+import { initializeApp, cert, getApps } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { logger } from '../utils/logger';
@@ -29,16 +30,13 @@ const initializeFirebaseAdmin = () => {
   if (getApps().length) return;
 
   try {
-    if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-      initializeApp({
-        credential: applicationDefault()
-      });
-    } else {
-      const serviceAccount = require('../data/snatchichat-firebase-adminsdk-1vpcs-43f8bd737e.json');
-      initializeApp({
-        credential: cert(serviceAccount)
-      });
-    }
+    // Load the key explicitly: applicationDefault() has no private key, so custom-token signing falls back to IAM signBlob.
+    const serviceAccount = process.env.GOOGLE_APPLICATION_CREDENTIALS
+      ? JSON.parse(readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS, 'utf8'))
+      : require('../data/snatchichat-firebase-adminsdk-1vpcs-43f8bd737e.json');
+    initializeApp({
+      credential: cert(serviceAccount)
+    });
     console.log('[FIREBASE AUTH SERVICE] Firebase Admin initialized successfully');
   } catch (error) {
     console.error('[FIREBASE AUTH SERVICE] Failed to initialize Firebase Admin:', error.message);
